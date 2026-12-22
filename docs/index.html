@@ -98,6 +98,17 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sponge{position:absolute;left:-46px;top:-32px;width:92px;pointer-events:none;opacity:0;transition:opacity .2s}
 @media (hover:hover){.over.wiping{cursor:none}}
 .wiping .sponge{opacity:1}
+/* On the unlock button you are the cheese. */
+.cheese{position:absolute;width:46px;margin:-14px 0 0 -3px;pointer-events:none;opacity:0;scale:.4;transition:scale .3s cubic-bezier(.34,1.56,.64,1),opacity .12s}
+.bait .cheese,.snack .cheese{opacity:1;scale:1}
+.cheese .bite,.mus,.mus .yum,.mus .gape{opacity:0}
+.over.bait .mouse,.over.snack,.over.snack *{cursor:none}
+.snack .mouse{color:#0000;outline:0;transition:color .15s}
+.mus{position:absolute;pointer-events:none}
+.mus .bob,.mus .foot{transform-box:fill-box;transform-origin:50% 100%}.mus .cheeks{transform-box:fill-box;transform-origin:50% 50%}
+.crumbs{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;color:var(--sponge);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.crumbs>*{position:absolute;opacity:0}
+.crumbs i{background:var(--sponge);border-radius:35%}
 
 @media (max-height:480px){.facts{font-size:13px;line-height:18px}}
 @media (max-aspect-ratio:1/1){
@@ -126,7 +137,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   <div class="head" aria-live="polite"><div id="say">Your keys are asleep</div><div id="morn" aria-hidden="true">Good morning</div><p></p></div>
   <canvas aria-hidden="true"></canvas>
   <button class="mouse">Unlock with the mouse</button>
-  <svg class="sponge" viewBox="0 0 92 64" aria-hidden="true"><rect y="4" width="92" height="60" rx="17" fill="#D99F06"/><rect width="92" height="54" rx="17" fill="#FFD12E"/><g fill="#EDB314"><circle cx="20" cy="17" r="5"/><circle cx="42" cy="33" r="6.5"/><circle cx="68" cy="16" r="6"/><circle cx="73" cy="38" r="3.6"/><circle cx="21" cy="38" r="3.4"/><circle cx="46" cy="12" r="3"/></g></svg>
+  <svg class="sponge" viewBox="0 0 92 64" aria-hidden="true"><rect y="4" width="92" height="60" rx="17" fill="#5DA84F"/><rect width="92" height="54" rx="17" fill="#FFD12E"/><g fill="#EDB314"><circle cx="20" cy="17" r="5"/><circle cx="42" cy="33" r="6.5"/><circle cx="68" cy="16" r="6"/><circle cx="73" cy="38" r="3.6"/><circle cx="21" cy="38" r="3.4"/><circle cx="46" cy="12" r="3"/></g></svg>
+  <div class="crumbs" aria-hidden="true"></div>
+  <svg class="cheese" viewBox="0 0 46 40" aria-hidden="true"><path d="M2 19H44V34Q44 38 40 38H6Q2 38 2 34Z" fill="#EDB314"/><path d="M3 17 30 4Q41 6 44 17Z" fill="#FFE98F"/><path d="M2 17H44V32Q44 36 40 36H6Q2 36 2 32Z" fill="#FFD12E"/><g fill="#D99F06"><circle cx="14" cy="25" r="3.6"/><circle cx="28" cy="30" r="2.6"/><circle cx="35" cy="23" r="3.2"/><ellipse cx="29" cy="11.5" rx="4" ry="2"/></g><g class="bite" fill="#000"><circle cx="2" cy="16" r="9"/><circle cx="8" cy="27" r="9"/><circle cx="2" cy="37" r="9"/></g></svg>
+  <svg class="mus" viewBox="0 0 120 100" aria-hidden="true"><g class="bob"><path d="M20 76C-4 80 2 52-16 58" fill="none" stroke="#F2A7B5" stroke-width="5" stroke-linecap="round"/><g fill="#F2A7B5"><ellipse class="foot" cx="42" cy="93" rx="10" ry="5"/><ellipse class="foot" cx="82" cy="93" rx="10" ry="5"/></g><g fill="#CCD1DE"><circle cx="46" cy="25" r="19"/><circle cx="91" cy="25" r="19"/></g><g fill="#F2A7B5"><circle cx="46" cy="25" r="11"/><circle cx="91" cy="25" r="11"/></g><rect x="14" y="28" width="94" height="64" rx="31" fill="#CCD1DE"/><rect x="16" y="28" width="90" height="56" rx="28" fill="#fff"/><g class="cheeks" fill="#F9CDD5"><circle cx="48" cy="64" r="7"/><circle cx="94" cy="64" r="7"/></g><g class="up" fill="#1A1A21"><circle cx="57" cy="52" r="4.8"/><circle cx="85" cy="52" r="4.8"/></g><g class="yum" fill="none" stroke="#1A1A21" stroke-width="4" stroke-linecap="round"><path d="M50.5 54Q57 46 63.5 54"/><path d="M78.5 54Q85 46 91.5 54"/></g><g class="gape"><ellipse cx="71" cy="70" rx="9" ry="10" fill="#1A1A21"/><path d="M66 61.5H76V67.5H71.6V61.5H70.4V67.5H66Z" fill="#fff"/></g><path class="grin" d="M64 65Q67.5 70 71 65Q74.5 70 78 65" fill="none" stroke="#1A1A21" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="71" cy="59.5" rx="5" ry="3.8" fill="#EE8398"/></g></svg>
 </div>
 
 <script>
@@ -187,10 +201,10 @@ function wipe(x,y){const from=last||{x,y};last={x,y};const dx=x-from.x,dy=y-from
   if(!running&&dust.some(s=>s.gone&&s.on>0)){running=true;requestAnimationFrame(tick)}
   if(before&&!dust.some(s=>!s.gone))spotless()}
 let shine=0;function spotless(){$('#say').textContent='Spotless';clearTimeout(shine);shine=setTimeout(()=>$('#say').textContent='Your keys are asleep',2200)}
-const sponge=$('.sponge');let tilt=0;
-over.addEventListener('pointermove',e=>{const can=state==='locked'&&!e.target.closest('.mouse,.mod,.hero');over.classList.toggle('wiping',can);if(!can){last=null;return}tilt+=(Math.max(-22,Math.min(22,e.movementX*1.6))-tilt)*.25;sponge.style.transform=`translate(${e.clientX}px,${e.clientY}px) rotate(${tilt}deg)`;wipe(e.clientX,e.clientY)});
+const sponge=$('.sponge'),cheese=$('.cheese'),mus=$('.mus'),crumbs=$('.crumbs');let tilt=0;
+over.addEventListener('pointermove',e=>{const can=state==='locked'&&!e.target.closest('.mouse,.mod,.hero');over.classList.toggle('wiping',can);const bait=state==='locked'&&e.pointerType==='mouse'&&!!e.target.closest('.mouse');over.classList.toggle('bait',bait);if(bait){cheese.style.left=e.clientX+'px';cheese.style.top=e.clientY+'px'}if(!can){last=null;return}tilt+=(Math.max(-22,Math.min(22,e.movementX*1.6))-tilt)*.25;sponge.style.transform=`translate(${e.clientX}px,${e.clientY}px) rotate(${tilt}deg)`;wipe(e.clientX,e.clientY)});
 over.addEventListener('pointerdown',e=>{last=null;if(state!=='locked')return;if(e.pointerType!=='mouse')return;const q=keys.find(q=>{const r=q.d.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});if(q&&!q.d.dataset.m)dip(q.d)});
-for(const t of ['pointerup','pointercancel','pointerleave'])over.addEventListener(t,e=>{if(t==='pointerleave'||e.pointerType!=='mouse'){last=null;over.classList.remove('wiping')}});
+for(const t of ['pointerup','pointercancel','pointerleave'])over.addEventListener(t,e=>{if(t==='pointerleave'||e.pointerType!=='mouse'){last=null;over.classList.remove('wiping','bait')}});
 
 /* Sleep and wake. */
 const A=(el,frames,o)=>{const a=el.animate(frames,{fill:'both',...o});anims.push(a);return a};
@@ -242,11 +256,36 @@ async function unlock(){if(state==='open'||state==='leaving')return;const focus=
   A(hero,[at(ux,435),at(...toScene(mx,my))],{duration:600,delay:WAKE+60,easing:IRIS});A(hm,[{width:'80px',height:'80px',borderRadius:'19.2px'},{width:mw+'px',height:mw+'px',borderRadius:mw*.24+'px'}],{duration:600,delay:WAKE+60,easing:IRIS});A($('.lid',hm),[{borderRadius:'16.8px'},{borderRadius:mw*.21+'px'}],{duration:600,delay:WAKE+60,easing:IRIS});
   A($('.face',hm),[{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:240,delay:WAKE+120,easing:HOUSE});A($('.u',hm),[{opacity:1},{opacity:0}],{duration:120,delay:WAKE+60});
   A(over,[{clipPath:`circle(${R}px at ${c})`},{clipPath:`circle(0px at ${c})`}],{duration:700,delay:WAKE+240,easing:IRIS})}
-  await done();over.hidden=true;[over,...$$('*',over)].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));anims=[];dust=[];fx.innerHTML='';over.classList.remove('leaving');state='open';hold({});stay();
+  await done();over.hidden=true;[over,...$$('*',over)].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));anims=[];dust=[];fx.innerHTML=crumbs.innerHTML='';over.classList.remove('leaving','snack','bait');state='open';hold({});stay();
   if(!still.matches){wm.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:320,easing:HOUSE});$$('.g').forEach(d=>d.animate([{translate:'0'},{translate:'0 -9px'},{translate:'0'}],{duration:320,delay:d.dist*70,easing:'ease-out'}))}if(focus)lockKey.focus({focusVisible:false})}
+/* A mouse runs in and eats the cheese, which is you. The second crunch wakes him. */
+async function snack(e){if(state!=='locked'||still.matches)return unlock();
+  const b=mouse.getBoundingClientRect(),mine=e.detail>0,x=mine?e.clientX:b.left+b.width/2-20,y=mine?e.clientY:b.top+b.height/2-6,h=Math.max(74,Math.min(124,H*.15)),u=h/100,BITE=830,GULP=1080,END=2500;
+  state='snack';hold({});over.classList.remove('wiping','bait');over.classList.add('snack');cheese.style.left=x+'px';cheese.style.top=y+'px';
+  const cx=x+20,cy=y+8,top=Math.min(cy-67*u,H-h-4),stop=cx-20-112*u,lunge=cx-71*u-14,on=cx-71*u;
+  mus.style.cssText=`left:0;top:${top}px;width:${120*u}px;height:${h}px`;
+  // Keyframes in milliseconds.
+  const N=(el,f,to)=>el.animate(f.map(([t,v,easing='ease-in-out'])=>({offset:t/END,easing,...to(v)})),{duration:END,fill:'both'}),op=v=>({opacity:v}),step='step-end';
+  N(mus,[[0,-190*u,'cubic-bezier(.3,.3,.4,1)'],[620,stop],[750,stop-9*u,'ease-in'],[BITE,lunge,'ease-out'],[960,stop+12*u,'ease-in'],[GULP,on],[1900,on],[2020,on-12*u,'cubic-bezier(.5,0,.8,.6)'],[END,W+60]],v=>({opacity:1,transform:`translateX(${v}px)`}));
+  // Little hops while running, a stretch before each bite, then happy chewing.
+  const hop=[],chew=[],off=[],shiver=[];
+  for(let t=0;t<600;t+=150)hop.push([t,[1.04,.95,0,0]],[t+75,[.97,1.05,-9,-3]]);
+  for(let t=1160;t<1840;t+=170)chew.push([t,[1.09,.9,0,0]],[t+85,[.98,1.03,0,0]]);
+  for(let t=2060;t<2440;t+=130)off.push([t,[1.04,.95,0,2]],[t+65,[.97,1.05,-9,5]]);
+  N($('.bob',mus),[...hop,[620,[1.08,.92,0,3]],[750,[.94,1.08,0,-9]],[BITE,[1.1,.92,0,8]],[960,[.95,1.07,0,-8]],[GULP,[1.14,.86,0,6]],...chew,[1950,[1.08,.92,0,-6]],...off,[END,[1,1,0,0]]],([a,c,d,r])=>({transform:`translateY(${d}px) rotate(${r}deg) scale(${a},${c})`}));
+  const steps=(duration,delay)=>$$('.foot',mus).forEach((f,i)=>f.animate([{transform:'translate(-7px,0)'},{transform:'translate(7px,-5px)'},{transform:'translate(-7px,0)'}],{duration,delay:delay+i*duration/2,iterations:4}));steps(150,0);steps(130,2020);
+  N($('.gape',mus),[[0,0,step],[640,1,step],[BITE+20,0,step],[930,1,step],[GULP+10,0,step],[END,0]],op);N($('.grin',mus),[[0,1,step],[640,0,step],[BITE+20,1,step],[930,0,step],[GULP+10,1,step],[END,1]],op);
+  N($('.yum',mus),[[0,0,step],[GULP,1,step],[1960,0,step],[END,0]],op);N($('.up',mus),[[0,1,step],[GULP,0,step],[1960,1,step],[END,1]],op);
+  // The cheese sees it coming.
+  for(let t=300,i=0;t<800;t+=70)shiver.push([t,i++%2?6:-6]);
+  N(cheese,[[0,0],...shiver,[BITE,-8],[900,7],[960,0],[END,0]],r=>({rotate:r+'deg'}));N($('.bite',cheese),[[0,0,step],[BITE,1,step],[END,1]],op);N(cheese,[[0,1,step],[GULP-10,0,step],[END,0]],op);
+  const puff=(t,n)=>{for(let i=0;i<n;i++){const a=-Math.PI*(.08+.84*(i+Math.random()*.6)/n),d=34+Math.random()*34,z=5+Math.random()*5,c=document.createElement('i'),X=Math.cos(a)*d,Y=Math.sin(a)*d;c.style.cssText=`left:${cx-6}px;top:${cy}px;width:${z}px;height:${z}px`;crumbs.append(c);c.animate([{transform:'none',opacity:1,easing:HOUSE},{transform:`translate(${X}px,${Y}px) rotate(120deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${X*1.2}px,${Y+60}px) rotate(260deg)`,opacity:0}],{duration:620,delay:t})}};
+  const word=(w,t,dx,size,r,ms=620)=>{const c=document.createElement('span');c.textContent=w;c.style.cssText=`left:${cx+dx*u}px;top:${top-size*.95}px;font-size:${size}px`;crumbs.append(c);c.animate([{transform:`translateY(14px) rotate(${r}deg) scale(.4)`,opacity:0,easing:SPRING},{transform:`rotate(${r}deg)`,opacity:1,offset:.3},{transform:`translateY(-6px) rotate(${r}deg)`,opacity:1,offset:.75},{transform:`translateY(-14px) rotate(${r}deg)`,opacity:0}],{duration:ms,delay:t})};
+  const f=Math.max(.8,u);puff(BITE,7);puff(GULP,11);word('nom',BITE,-128,24*f,-10);word('nom',GULP,18,30*f,9);word('burp',1680,44,17*f,6,560);
+  await wait(GULP);if(state==='snack')unlock()}
 const tapU=()=>{if(state!=='locked')return;if(!touch.matches&&!(held.control&&held.option&&held.command)){stir();return}hero.classList.add('down');setTimeout(()=>{hero.classList.remove('down');unlock()},120)};
 
-lockKey.onclick=homeEl.onclick=lock;mouse.onclick=unlock;$('.tap').onclick=tapU;$$('.mod').forEach(d=>d.onclick=()=>state==='locked'&&hold({...held,[d.dataset.m]:!held[d.dataset.m]}));
+lockKey.onclick=homeEl.onclick=lock;mouse.onclick=snack;$('.tap').onclick=tapU;$$('.mod').forEach(d=>d.onclick=()=>state==='locked'&&hold({...held,[d.dataset.m]:!held[d.dataset.m]}));
 const onKey=e=>{const down=e.type==='keydown';
   if(state==='open'){if(down&&!e.repeat){stay();if(e.code==='KeyU'&&!still.matches)wm.animate([{scale:'1'},{scale:'1.05 .9'},{scale:'1'}],{duration:220});else dip(ghosts.get(e.code))}return}
   if(state==='leaving'||e.key==='Tab')return;if(e.key==='Escape'){unlock();return}if((e.key==='Enter'||e.key===' ')&&document.activeElement===mouse)return;e.preventDefault();
