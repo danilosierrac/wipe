@@ -138,7 +138,7 @@ struct LockScene: View {
     private var moon: some View {
         Button(action: toggleDark) {
             HStack(spacing: 14 * k) {
-                Text("Screen off").font(Brand.type(15 * k, 600)).foregroundStyle(Color(white: 0.7)).opacity(black ? 0 : 1)
+                Text("Need to clean your screen too?\nTurn the lights off").multilineTextAlignment(.trailing).font(Brand.type(15 * k, 600)).foregroundStyle(Color(white: 0.7)).opacity(black ? 0 : 1)
                 RoundedRectangle(cornerRadius: 12 * k, style: .continuous).fill(Color(white: black ? 0.045 : 0.11))
                     .frame(width: 56 * k, height: 56 * k)
                     .overlay { Image(systemName: "moon.fill").font(.system(size: 22 * k)).foregroundStyle(black ? Color(white: 0.26) : Brand.sponge) }
@@ -146,7 +146,7 @@ struct LockScene: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(Press())
-        .accessibilityLabel(dark ? "Turn the screen back on" : "Turn the screen off")
+        .accessibilityLabel(dark ? "Turn the lights on" : "Turn the lights off")
         .animation(.easeInOut(duration: still ? 0 : 0.35), value: black)
         .padding(32 * k).frame(width: size.width, height: size.height, alignment: .bottomTrailing)
         .opacity(into(2.3, 0.3))
