@@ -32,7 +32,7 @@ svg{display:block;overflow:visible}
 .top{position:absolute;inset:var(--pad) var(--pad) auto;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;pointer-events:none}
 .top a{pointer-events:auto}
 .mark{font-weight:900;font-size:44px;line-height:40px;letter-spacing:-.03em;text-decoration:none}
-h1{font-weight:800;font-size:clamp(34px,min(4.1vw,7.2svh),84px);line-height:1.02;letter-spacing:-.025em;margin-top:clamp(16px,3.4svh,34px);max-width:8.3em}
+h1{font-weight:800;font-size:clamp(20px,min(4.1vw,7.2svh),84px);line-height:1.02;letter-spacing:-.025em;margin-top:clamp(16px,3.4svh,34px);max-width:8.3em}
 .facts{list-style:none;padding:0;text-align:right;font-weight:600;font-size:15px;line-height:22px;flex:none}
 .home{position:absolute;width:var(--m);height:var(--m);translate:-50% -50%;border-radius:24%}
 .home .cap{width:100%;height:100%;transition:scale .12s}
@@ -99,8 +99,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @media (hover:hover){.over.wiping{cursor:none}}
 .wiping .sponge{opacity:1}
 
-@media (max-width:760px),(max-aspect-ratio:1/1){
-  h1{font-size:clamp(36px,10.6vw,76px)}
+@media (max-height:480px){.facts{font-size:13px;line-height:18px}}
+@media (max-aspect-ratio:1/1){
+  h1{font-size:clamp(36px,min(10.6vw,7svh),76px);margin-top:max(34px,3.4svh)}
   .facts{font-size:13px;line-height:18px;position:absolute;right:0;top:0}
   .dock{left:var(--pad);right:var(--pad);translate:none;height:92px;gap:10px;--m:92px}
   .dl{flex:1.55;width:auto}.lock{flex:1;width:auto}.key span{font-size:clamp(17px,5vw,24px)}
@@ -150,7 +151,7 @@ add('◂','ArrowLeft',1012,482,80,38,'half');add('▴','ArrowUp',1100,440,80,38,
 let labels=null;navigator.keyboard?.getLayoutMap?.().then(m=>{labels=m;for(const[c,d]of byCode){const l=m.get(c);if(l&&/^(Key|Digit|Back(quote|slash)|Bracket|Semi|Quote|Comma|Period|Slash|Minus|Equal)/.test(c))d.textContent=l==='ß'?l:l.toUpperCase()}layout()}).catch(()=>{});
 
 let k=1,ux=786,W=0,H=0;
-const small=()=>W<=760||W<=H;
+const small=()=>W<=H;
 function layout(){W=innerWidth;H=document.body.clientHeight;const s=small(),pad=parseFloat(getComputedStyle(root).getPropertyValue('--pad'))||Math.min(30,Math.max(18,W*.018));
   const p=s?Math.min(W*.42,H*.235):Math.min(H*.215,W*.165),m=p*.935;root.style.setProperty('--p',p+'px');root.style.setProperty('--m',m+'px');
   k=s?Math.min(W/470,H/760):Math.min(W/1440,H/900);root.style.setProperty('--k',k);ux=s?720:786;kb.style.left=ux-700+'px';hero.style.left=ux+'px';$('.zs').style.left=ux-786+'px';fx.style.left=ux+'px';
