@@ -60,7 +60,9 @@ struct LockScene: View {
     var button: CGPoint // where the black opens
     var home: CGRect    // the mascot in the window, where it closes
     var still = false   // Reduce Motion
+    var dark = false    // everything black, for cleaning the screen
     var unlock: () -> Void = {}
+    var toggleDark: () -> Void = {}
 
     private var k: CGFloat { min(size.width / 1440, size.height / 900) }
     private func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: (x - 720) * k + size.width / 2, y: (y - 450) * k + size.height / 2) }
@@ -81,6 +83,8 @@ struct LockScene: View {
     private func mix(_ a: CGPoint, _ b: CGPoint, _ t: Double) -> CGPoint { CGPoint(x: mix(a.x, b.x, t), y: mix(a.y, b.y, t)) }
     /// All three keys are held: he is still asleep, waiting for the tap.
     private var ready: Bool { held.all && phase == .locked }
+    /// Black, unless all three keys are held: then he shows, ready for the tap.
+    private var black: Bool { dark && phase == .locked && !held.all }
     private var stir: Int { phase == .locked ? held.count : 0 }
 
     var body: some View {
@@ -94,6 +98,9 @@ struct LockScene: View {
             mascot
             snooze
             sparks
+            Color.black.opacity(black ? 1 : 0).allowsHitTesting(black)
+                .animation(.easeInOut(duration: still ? 0 : 0.35), value: black)
+            moon.opacity(1 - gone)
         }
         .foregroundStyle(.white)
         .frame(width: size.width, height: size.height)
@@ -108,7 +115,7 @@ struct LockScene: View {
         return VStack(spacing: 8 * k) {
             let up = waking(0, [(0.78, 0), (0.94, 1)])
             ZStack {
-                Text("Your keys are asleep").opacity(waking(1, [(0.62, 1), (0.76, 0)]))
+                Text("Your keys are asleep. Happy cleaning!").opacity(waking(1, [(0.62, 1), (0.76, 0)]))
                 Text("Good morning").scaleEffect(0.94 + 0.06 * up).opacity(up)
             }
             .font(Brand.type(38 * k, 800)).frame(height: 46 * k)
@@ -125,6 +132,24 @@ struct LockScene: View {
                 .padding(12 * k).contentShape(Rectangle())
         }
         .buttonStyle(Press()).position(pt(720, 793)).opacity(into(2.3, 0.3))
+    }
+
+    /// The one thing left when the screen is off. Mouse only, so wiping the keys cannot press it.
+    private var moon: some View {
+        Button(action: toggleDark) {
+            HStack(spacing: 14 * k) {
+                Text("Screen off").font(Brand.type(15 * k, 600)).foregroundStyle(Color(white: 0.7)).opacity(black ? 0 : 1)
+                RoundedRectangle(cornerRadius: 12 * k, style: .continuous).fill(Color(white: black ? 0.045 : 0.11))
+                    .frame(width: 56 * k, height: 56 * k)
+                    .overlay { Image(systemName: "moon.fill").font(.system(size: 22 * k)).foregroundStyle(black ? Color(white: 0.26) : Brand.sponge) }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(Press())
+        .accessibilityLabel(dark ? "Turn the screen back on" : "Turn the screen off")
+        .animation(.easeInOut(duration: still ? 0 : 0.35), value: black)
+        .padding(32 * k).frame(width: size.width, height: size.height, alignment: .bottomTrailing)
+        .opacity(into(2.3, 0.3))
     }
 
     private var keys: some View {

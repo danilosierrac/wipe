@@ -12,6 +12,7 @@ final class Model: ObservableObject {
     @Published var phase = LockPhase.locked
     @Published var start = Date()
     @Published var bounce = 0
+    @Published var dark = false
     var mascot = CGRect.zero, button = CGRect.zero // in the window, from its top left
 }
 
@@ -34,7 +35,11 @@ struct Lock: View {
     var body: some View {
         TimelineView(.animation(paused: model.phase == .locked)) { now in
             LockScene(phase: model.phase, time: now.date.timeIntervalSince(model.start), held: model.held, keyboard: keyboard,
-                      size: size, button: button, home: home, still: still, unlock: unlock)
+                      size: size, button: button, home: home, still: still, dark: model.dark, unlock: unlock) {
+                guard model.phase == .locked else { return }
+                model.dark.toggle()
+                if model.dark { NSCursor.setHiddenUntilMouseMoves(true) }
+            }
         }
     }
 }
@@ -87,8 +92,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         #if DEMO // plays the transition without blocking any keys, for checking it
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.showOverlays() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self.unlock() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 7) { NSApp.terminate(nil) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4.2) { self.model.dark = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { self.model.held = Held(control: true, option: true, command: true) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 7) { self.unlock() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 10) { NSApp.terminate(nil) }
         #endif
     }
 
@@ -137,6 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let keyboard = KeyboardLayout.current()
         model.start = Date()
         model.phase = .locking
+        model.dark = false
         for screen in NSScreen.screens {
             let w = KeyWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
             w.isReleasedWhenClosed = false
@@ -207,6 +215,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         home.makeKeyAndOrderFront(nil)
         model.start = Date()
         model.phase = .leaving
+        model.dark = false
         after(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? LockScene.fade : LockScene.leaveDuration) {
             $0.closeOverlays()
             $0.model.bounce += 1

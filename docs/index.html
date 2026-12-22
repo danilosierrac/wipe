@@ -112,11 +112,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sponge{position:absolute;width:calc(98px*var(--v));margin:calc(-31px*var(--v)) 0 0 calc(-49px*var(--v));pointer-events:none;opacity:0;scale:.5;transition:scale .26s cubic-bezier(.34,1.56,.64,1),opacity .14s}
 @media (hover:hover){.over.wiping{cursor:none}}
 .wiping .sponge{opacity:1;scale:1}.wiping:active .sponge{scale:1.07 .86}.tuck .sponge{scale:.55}.over.tuck{cursor:pointer}
+/* Screen off: all black, except the moon. */
+.veil{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s ease-in-out}
+.dark .veil{opacity:1;pointer-events:auto}.dark.wake .veil{opacity:0}
+.moon{--t:max(44px,calc(56px*var(--k)));position:absolute;right:max(16px,calc(32px*var(--k)));bottom:max(16px,calc(32px*var(--k)));display:flex;align-items:center;gap:max(10px,calc(14px*var(--k)));font-weight:600;font-size:max(13px,calc(19px*var(--k)));color:#B3B3B3}
+.moon i{display:grid;place-items:center;width:var(--t);height:var(--t);border-radius:22%;background:#1C1C1C;color:var(--sponge);transition:.35s}.moon svg{width:44%}.moon span{transition:opacity .35s}
+.moon:active i{scale:.94}@media (hover:hover){.moon:hover{color:#fff}.moon:hover i{background:#2B2B2B}}
+.dark:not(.wake) .moon span{opacity:0}.dark:not(.wake) .moon i{background:#0B0B0B;color:#424242}
+.over.dark,.over.dark .veil{cursor:default}.over.dark.idle,.over.dark.idle *{cursor:none}
 /* On the unlock button you are the cheese. */
 .cheese{position:absolute;width:calc(64px*var(--v));margin:calc(-26px*var(--v)) 0 0 calc(-3px*var(--v));transform-origin:6% 45%;pointer-events:none;opacity:0;scale:.5;rotate:-150deg;transition:scale .42s cubic-bezier(.34,1.56,.64,1),rotate .42s cubic-bezier(.34,1.4,.64,1),opacity .12s}
 .bait .cheese,.snack .cheese{opacity:1;scale:1;rotate:8deg}
 .cheese .bite,.mus,.mus .yum,.mus .gape{opacity:0}
-.over.bait .mouse,.over.snack,.over.snack *{cursor:none}
+.over.bait .mouse,.over.snack,.over.snack *{cursor:none}.snack .moon{pointer-events:none}
 .snack .mouse{color:#0000;outline:0;transition:color .15s}
 .mus{position:absolute;pointer-events:none}
 .mus .bob,.mus .foot{transform-box:fill-box;transform-origin:50% 100%}.mus .cheeks{transform-box:fill-box;transform-origin:50% 50%}
@@ -130,10 +138,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .facts{font-size:13px;line-height:18px;position:absolute;right:0;top:0}
   .dock{left:var(--pad);right:var(--pad);translate:none;height:92px;gap:10px;--m:92px}
   .dl{flex:1.55;width:auto}.lock{flex:1;width:auto}.key span{font-size:clamp(17px,5vw,24px)}
+  .moon span{display:none}
   .head{padding:0 16px}.head div{font-size:min(34px,9vw,5.2svh)}.head p{font-size:min(17px,4.5vw)}
   .mouse{top:auto;bottom:9svh;font-size:16px}
 }
-@media (prefers-reduced-motion:reduce){.hero.rest .tap,.doze .lock span,.wake .zs .z{animation:none}}
+@media (prefers-reduced-motion:reduce){.hero.rest .tap,.doze .lock span,.wake .zs .z{animation:none}.veil,.moon *{transition:none}}
 </style>
 </head>
 <body>
@@ -155,6 +164,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   <div class="crumbs" aria-hidden="true"></div>
   <svg class="cheese" viewBox="0 0 46 42" aria-hidden="true"><g stroke-width="6" stroke-linejoin="round"><path d="M5 19 38 5V33Z" transform="translate(0 4)" fill="#D99F06" stroke="#D99F06"/><path d="M5 19 38 5V33Z" fill="#FFD12E" stroke="#FFD12E"/></g><path d="M38 5V33" stroke="#FFE98F" stroke-width="6" stroke-linecap="round"/><g fill="#D99F06"><circle cx="28" cy="15" r="3.6"/><circle cx="27" cy="25" r="2.7"/><circle cx="17" cy="19.5" r="2.5"/></g><g class="bite" fill="#000"><circle cx="3" cy="20" r="11"/><circle cx="14" cy="13" r="6.5"/><circle cx="14" cy="27" r="7.5"/></g></svg>
   <svg class="mus" viewBox="0 0 120 100" aria-hidden="true"><g class="bob"><path d="M20 76C-4 80 2 52-16 58" fill="none" stroke="#F2A7B5" stroke-width="5" stroke-linecap="round"/><g fill="#F2A7B5"><ellipse class="foot" cx="42" cy="93" rx="10" ry="5"/><ellipse class="foot" cx="82" cy="93" rx="10" ry="5"/></g><g fill="#CCD1DE"><circle cx="46" cy="25" r="19"/><circle cx="91" cy="25" r="19"/></g><g fill="#F2A7B5"><circle cx="46" cy="25" r="11"/><circle cx="91" cy="25" r="11"/></g><rect x="14" y="28" width="94" height="64" rx="31" fill="#CCD1DE"/><rect x="16" y="28" width="90" height="56" rx="28" fill="#fff"/><g class="cheeks" fill="#F9CDD5"><circle cx="48" cy="64" r="7"/><circle cx="94" cy="64" r="7"/></g><g class="up" fill="#1A1A21"><circle cx="57" cy="52" r="4.8"/><circle cx="85" cy="52" r="4.8"/></g><g class="yum" fill="none" stroke="#1A1A21" stroke-width="4" stroke-linecap="round"><path d="M50.5 54Q57 46 63.5 54"/><path d="M78.5 54Q85 46 91.5 54"/></g><g class="gape"><ellipse cx="71" cy="70" rx="9" ry="10" fill="#1A1A21"/><path d="M66 61.5H76V67.5H71.6V61.5H70.4V67.5H66Z" fill="#fff"/></g><path class="grin" d="M64 65Q67.5 70 71 65Q74.5 70 78 65" fill="none" stroke="#1A1A21" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="71" cy="59.5" rx="5" ry="3.8" fill="#EE8398"/></g></svg>
+  <div class="veil"></div>
+  <button class="moon" aria-pressed="false" aria-label="Screen off"><span>Screen off</span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></i></button>
 </div>
 
 <script>
@@ -217,16 +228,20 @@ function wipe(x,y){const from=last||{x,y};last={x,y};const dx=x-from.x,dy=y-from
   if(!running&&dust.some(s=>s.gone&&s.on>0)){running=true;requestAnimationFrame(tick)}
   if(before&&!dust.some(s=>!s.gone))spotless()}
 const SAY='Your keys are asleep. Happy cleaning!';let shine=0;function spotless(){$('#say').textContent='Spotless!';clearTimeout(shine);shine=setTimeout(()=>$('#say').textContent=SAY,4000)}
-const sponge=$('.sponge'),cheese=$('.cheese'),mus=$('.mus'),crumbs=$('.crumbs');let tilt=0;
+const sponge=$('.sponge'),cheese=$('.cheese'),mus=$('.mus'),crumbs=$('.crumbs'),moon=$('.moon');let tilt=0;
 let trail=0,seen=null;
 // The cursor is a sponge while he sleeps, and cheese on the unlock button.
-function scrub(x,y,on,dx=0){const locked=state==='locked',bait=locked&&!!on?.closest('.mouse'),can=locked&&!bait,was=over.classList.contains('bait');
+function scrub(x,y,on,dx=0){const locked=state==='locked'&&!over.classList.contains('dark')&&!on?.closest('.moon'),bait=locked&&!!on?.closest('.mouse'),can=locked&&!bait,was=over.classList.contains('bait');
   over.classList.toggle('wiping',can);over.classList.toggle('tuck',can&&!!on?.closest('.mod,.hero'));over.classList.toggle('bait',bait);
   for(const e of [sponge,cheese]){e.style.left=x+'px';e.style.top=y+'px'}
   if(bait!==was&&locked)froth(x,y,14,34*v);if(!can){last=null;return}
   tilt+=(Math.max(-20,Math.min(20,dx*1.6/v))-tilt)*.25;sponge.style.rotate=tilt+'deg';
   if(last){trail+=Math.hypot(x-last.x,y-last.y);if(trail>30*v){froth(x,y+10*v,Math.min(3,trail/(30*v)|0),40*v);trail=0}}wipe(x,y)}
-over.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')seen=e;if(state==='locked')scrub(e.clientX,e.clientY,e.target,e.movementX)});
+over.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')seen=e;if(state==='locked')scrub(e.clientX,e.clientY,e.target,e.movementX);rest()});
+let calm=0;function rest(){over.classList.remove('idle');clearTimeout(calm);if(over.classList.contains('dark'))calm=setTimeout(()=>over.classList.add('idle'),1400)}
+// Only the mouse turns the screen off and on. Stray keys must not.
+function dim(on){if(on&&state!=='locked')return;over.classList.toggle('dark',on);moon.setAttribute('aria-pressed',on);moon.setAttribute('aria-label',on?'Screen on':'Screen off');if(on)over.classList.remove('wiping','bait','tuck');rest()}
+moon.onclick=e=>{dim(!over.classList.contains('dark'));if(e.detail)moon.blur()};
 over.addEventListener('pointerdown',e=>{last=null;if(state!=='locked')return;if(e.pointerType!=='mouse')return;const q=keys.find(q=>{const r=q.d.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});if(q&&!q.d.dataset.m)dip(q.d)});
 for(const t of ['pointerup','pointercancel','pointerleave'])over.addEventListener(t,e=>{if(t==='pointerleave'||e.pointerType!=='mouse'){last=null;over.classList.remove('wiping','bait','tuck')}});
 
@@ -254,11 +269,11 @@ async function lock(e){if(state!=='open')return;clearTimeout(idle);doze(false);s
   $$('.open',hm).forEach(e=>A(e,[{opacity:1},{opacity:0}],{duration:90,delay:1080}));$$('.shut',hm).forEach(e=>A(e,[{opacity:0},{opacity:1}],{duration:90,delay:1080}));
   A($('.u',hm),[{opacity:0},{opacity:1}],{duration:200,delay:1940});A(pod,[{opacity:1,scale:'1'},{opacity:0,scale:'.96'}],{duration:220,delay:1540,easing:'ease-in',...fwd});
   keys.forEach(q=>A(q.d,[{opacity:0,transform:'translateY(10px) scale(.92)'},{opacity:1,transform:'none'}],{duration:420,delay:1820+Math.hypot(q.x-700,q.y-216)*.55,easing:HOUSE}));
-  A(head,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:1900,easing:HOUSE});A(mouse,[{opacity:0},{opacity:1}],{duration:300,delay:2340});A(cv,[{opacity:0},{opacity:1}],{duration:900,delay:2000});
+  A(head,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:1900,easing:HOUSE});[mouse,moon].forEach(e=>A(e,[{opacity:0},{opacity:1}],{duration:300,delay:2340}));A(cv,[{opacity:0},{opacity:1}],{duration:900,delay:2000});
   zs.forEach((z,i)=>A(z,[{opacity:0,transform:'translate(-8px,10px) scale(.6)'},{opacity:1,transform:'none'}],{duration:420,delay:2180+i*140,easing:SPRING}));
   await done();if(state!=='locking')return;over.getAnimations().forEach(a=>a.cancel());hm.classList.remove('awake');eyes();zs.forEach(z=>z.getAnimations().forEach(a=>a.cancel()));state='locked';hero.classList.add('rest');hold(held);if(seen&&!touch.matches)scrub(seen.clientX,seen.clientY,document.elementFromPoint(seen.clientX,seen.clientY))}
 
-async function unlock(){if(state==='open'||state==='leaving')return;const focus=over.contains(document.activeElement);anims.forEach(a=>a.finish());state='leaving';anims=[];clearTimeout(shine);hero.classList.remove('rest');eyes();over.classList.remove('wake','wiping','tuck');over.classList.add('leaving');hm.classList.add('awake');$('.face',wm).style.transform='';
+async function unlock(){if(state==='open'||state==='leaving')return;const focus=over.contains(document.activeElement);dim(false);anims.forEach(a=>a.finish());state='leaving';anims=[];clearTimeout(shine);hero.classList.remove('rest');eyes();over.classList.remove('wake','wiping','tuck');over.classList.add('leaving');hm.classList.add('awake');$('.face',wm).style.transform='';
   if(still.matches)A(over,[{opacity:1},{opacity:0}],{duration:200});else{
   // He pops up, yawns and stretches, opens one eye, then the other, blinks and hops. Then he goes home.
   const t=(el,f,to)=>A(el,(f[0][0]?[[0,f[0][1]],...f]:f).map(([s,v],i,a)=>({offset:s/a.at(-1)[0],easing:'ease-in-out',...to(v)})),{duration:f.at(-1)[0]*1000});
@@ -276,7 +291,7 @@ async function unlock(){if(state==='open'||state==='leaving')return;const focus=
   t(hint,[[0,1],[.15,0]],op);t($('#say'),[[.62,1],[.76,0]],op);t($('#morn'),[[.78,0],[.94,1]],v=>({opacity:v,scale:String(.94+.06*v)}));
   keys.forEach(q=>{const s=.88+Math.hypot(q.x-700,q.y-216)*.0005;t(q.d,[[s,0],[s+.09,1],[s+.24,0]],v=>({translate:`0 ${-7*v}px`,filter:`brightness(${1+1.6*v})`}))});
   const h=homeEl.getBoundingClientRect(),mx=h.left+h.width/2,my=h.top+h.height/2,mw=h.width/k,R=Math.hypot(W,H)*1.05,c=`${mx}px ${my}px`;
-  [head,kb,mouse,cv].forEach(e=>A(e,[{opacity:1,scale:'1'},{opacity:0,scale:'.98'}],{duration:220,delay:WAKE,easing:'ease-in'}));
+  [head,kb,mouse,moon,cv].forEach(e=>A(e,[{opacity:1,scale:'1'},{opacity:0,scale:'.98'}],{duration:220,delay:WAKE,easing:'ease-in'}));
   A(hero,[at(ux,435),at(...toScene(mx,my))],{duration:600,delay:WAKE+60,easing:IRIS});A(hm,[{width:'80px',height:'80px',borderRadius:'19.2px'},{width:mw+'px',height:mw+'px',borderRadius:mw*.24+'px'}],{duration:600,delay:WAKE+60,easing:IRIS});A($('.lid',hm),[{borderRadius:'16.8px'},{borderRadius:mw*.21+'px'}],{duration:600,delay:WAKE+60,easing:IRIS});
   A($('.face',hm),[{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:240,delay:WAKE+120,easing:HOUSE});A($('.u',hm),[{opacity:1},{opacity:0}],{duration:120,delay:WAKE+60});
   A(over,[{clipPath:`circle(${R}px at ${c})`},{clipPath:`circle(0px at ${c})`}],{duration:700,delay:WAKE+240,easing:IRIS})}
@@ -312,7 +327,7 @@ const tapU=()=>{if(state!=='locked')return;if(!touch.matches&&!(held.control&&he
 lockKey.onclick=homeEl.onclick=lock;mouse.onclick=snack;$('.tap').onclick=tapU;$$('.mod').forEach(d=>d.onclick=()=>state==='locked'&&hold({...held,[d.dataset.m]:!held[d.dataset.m]}));
 const onKey=e=>{const down=e.type==='keydown';
   if(state==='open'){if(down&&!e.repeat){stay();if(e.code==='KeyU'&&!still.matches)wm.animate([{scale:'1'},{scale:'1.05 .9'},{scale:'1'}],{duration:220});else dip(ghosts.get(e.code))}return}
-  if(state==='leaving'||e.key==='Tab')return;if(e.key==='Escape'){unlock();return}if((e.key==='Enter'||e.key===' ')&&document.activeElement===mouse)return;e.preventDefault();
+  if(state==='leaving'||e.key==='Tab')return;if(e.key==='Escape'){unlock();return}if((e.key==='Enter'||e.key===' ')&&(document.activeElement===mouse||document.activeElement===moon))return;e.preventDefault();
   if(/^(Control|Alt|Meta)/.test(e.key))hold({control:e.ctrlKey,option:e.altKey,command:e.metaKey});
   else if(down&&state==='locked'){if(e.code==='KeyU'){if(e.ctrlKey&&e.altKey&&e.metaKey){hold({control:1,option:1,command:1});tapU()}else stir()}else dip(byCode.get(e.code),150)}};
 addEventListener('keydown',onKey);addEventListener('keyup',onKey);addEventListener('blur',()=>state==='locked'&&hold({}));

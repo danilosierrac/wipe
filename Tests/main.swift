@@ -54,6 +54,15 @@ MainActor.assumeIsolated {
         scene(s.1, s.2, s.3, kb: kb).scaleEffect(0.4).frame(width: 576, height: 360)
     } } } }.padding(12).background(.white), out + "/frames.png")
     png(scene(.locked, 0, kb: kb), out + "/locked.png")
+    let dark = LockScene(phase: .locked, time: 0, keyboard: kb, size: CGSize(width: 1440, height: 900), button: .zero, home: .zero, dark: true)
+    png(dark, out + "/dark.png")
+    let shot = NSBitmapImageRep(data: ImageRenderer(content: dark).nsImage!.tiffRepresentation!)!
+    var lit = 0, moon = 0
+    for y in stride(from: 0, to: shot.pixelsHigh, by: 3) { for x in stride(from: 0, to: shot.pixelsWide, by: 3) {
+        guard let c = shot.colorAt(x: x, y: y)?.usingColorSpace(.sRGB), max(c.redComponent, c.greenComponent, c.blueComponent) > 0.004 else { continue }
+        if x * 1440 / shot.pixelsWide > 1340 && y * 900 / shot.pixelsHigh > 800 { moon += 1 } else { lit += 1 }
+    } }
+    check("screen off is pure black, except the moon key", lit == 0 && moon > 0)
     let wake: [Double] = [0.05, 0.13, 0.22, 0.55, 0.84, 0.97, 1.04, 1.12, 1.26, 1.36, 1.5, 1.65]
     png(VStack(spacing: 8) { ForEach(0..<3) { r in HStack(spacing: 8) { ForEach(0..<4) { c in
         scene(.leaving, wake[r * 4 + c], all, kb: kb).offset(x: -66, y: 100).frame(width: 520, height: 420).clipped()

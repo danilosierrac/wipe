@@ -8,6 +8,8 @@ Puts your Mac's keys to sleep while you clean them. [Try the demo](https://danil
 2. Wipe away. Key presses go nowhere.
 3. Hold <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⌘</kbd> and tap <kbd>U</kbd> to wake them, or click **Unlock with the mouse**.
 
+Cleaning the screen too? Click the moon key in the corner and everything goes black except that key. Click it again to bring the screen back.
+
 The mouse and trackpad stay on. The keyboard also unlocks by itself when the Mac sleeps or shows the login screen. The power button and Touch ID are handled by macOS, so Wipe cannot block them.
 
 ## Install
