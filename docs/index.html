@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wipe, a free Mac app for cleaning your keyboard</title>
+<meta name="description" content="Wipe puts your Mac's keys to sleep while you clean them. Free, native and open source.">
+<meta name="theme-color" content="#FFD12E">
+<meta property="og:title" content="Wipe">
+<meta property="og:description" content="Put your keys to sleep while you clean them. A free Mac app.">
+<meta property="og:image" content="https://danilosierrac.github.io/wipe/og.png">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="allo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Allo;src:url(allo.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--sponge:#FFD12E;--ink:#1A1A21;--side:#CCD1DE;--pad:clamp(18px,1.8vw,30px);--m:170px;--p:182px;--k:1}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--sponge)}
+body{position:relative;height:100svh;overflow:hidden;font-family:Allo,ui-rounded,system-ui,sans-serif;font-variation-settings:"ROND" 100;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button{font:inherit;font-variation-settings:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.5px}
+:focus-visible{outline:4px solid #2456E6;outline-offset:4px}
+svg{display:block;overflow:visible}
+
+/* Awake: one giant keyboard, cropped around U. */
+.board{position:absolute;inset:0;overflow:hidden}
+.g{position:absolute;width:var(--m);height:var(--m);border-radius:24%;background:#EDB314;opacity:var(--o);user-select:none;-webkit-user-select:none}
+.g i{position:absolute;inset:4% 7% 16%;border-radius:24.4%/26.2%;background:#FFE06A;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:calc(var(--m)*.3);line-height:1;color:#A87400;transition:translate .16s}
+.g.f i{font-size:calc(var(--m)*.17)}
+.g.hit i{translate:0 8%;transition-duration:.04s}
+.g.mute i{color:#0000}
+.top{position:absolute;inset:var(--pad) var(--pad) auto;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;pointer-events:none}
+.top a{pointer-events:auto}
+.mark{font-weight:900;font-size:44px;line-height:40px;letter-spacing:-.03em;text-decoration:none}
+h1{font-weight:800;font-size:clamp(34px,min(4.1vw,7.2svh),84px);line-height:1.02;letter-spacing:-.025em;margin-top:clamp(16px,3.4svh,34px);max-width:8.3em}
+.facts{list-style:none;padding:0;text-align:right;font-weight:600;font-size:15px;line-height:22px;flex:none}
+.home{position:absolute;width:var(--m);height:var(--m);translate:-50% -50%;border-radius:24%}
+.home .cap{width:100%;height:100%;transition:scale .12s}
+.home:active .cap{scale:1.04 .92}
+.home .z{color:var(--ink);opacity:0;translate:-8px 12px;transition:.4s}
+.home .z1{left:103%;top:-4%;font-size:calc(var(--m)*.2)}.home .z2{left:117%;top:-30%;font-size:calc(var(--m)*.29)}
+.doze .home .z{opacity:1;translate:0}.doze .home .z2{transition-delay:.25s}
+.home .face{transition:transform .18s ease-out}
+.dock{position:absolute;left:50%;translate:-50% 0;bottom:var(--pad);display:flex;gap:calc(var(--p) - var(--m));height:var(--m)}
+.key{position:relative;display:block;height:100%;border-radius:calc(var(--m)*.24);text-decoration:none}
+.key span{position:absolute;inset:calc(var(--m)*.04) calc(var(--m)*.07) calc(var(--m)*.16);border-radius:calc(var(--m)*.21);display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:calc(var(--m)*.21);line-height:1.05;letter-spacing:-.015em;transition:translate .1s,background .15s}
+.key:active span,.key.down span{translate:0 calc(var(--m)*.07)}
+.dl{width:calc(var(--p)*3.5 - var(--p) + var(--m));background:#050507;color:#fff}.dl span{background:#22222B}
+.lock{width:calc(var(--p)*1.75 - var(--p) + var(--m));background:var(--side)}.lock span{background:#fff}
+@media (hover:hover){.dl:hover span{background:#30303B}.lock:hover span{background:#FFF8DF}}
+@keyframes nudge{0%,86%,100%{translate:0}90%{translate:0 calc(var(--m)*.07)}94%{translate:0}97%{translate:0 calc(var(--m)*.04)}}
+.doze .lock span{animation:nudge 3s infinite}
+
+/* The mascot. Pill in the switch, key on the keyboard. */
+.cap{position:relative;width:80px;height:80px;border-radius:24%;background:var(--side);transform-origin:50% 100%}
+.cap .lid{position:absolute;inset:4% 7% 16%;border-radius:24.4%/26.2%;background:#fff}
+.cap svg{position:absolute;left:50%;top:0;height:100%;aspect-ratio:1;translate:-50% 0}
+.cap .open{opacity:0}.cap.awake .open{opacity:1}.cap.awake .shut{opacity:0}
+.yawn{opacity:0;transform-box:fill-box;transform-origin:center}
+.z{position:absolute;font-weight:800;line-height:1;pointer-events:none}
+
+/* Asleep: the whole window goes dark. The scene is 1440 x 900, scaled by JS. */
+.over{position:absolute;inset:0;background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.over[hidden]{display:none}
+.scene{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;scale:var(--k)}
+.head{position:absolute;left:0;right:0;top:calc(50% - 353px*var(--k));text-align:center;pointer-events:none}
+.head div{font-weight:800;font-size:calc(40px*var(--k));line-height:1.2}.head p{font-weight:500;font-size:max(15px,calc(20px*var(--k)));line-height:1.3;margin-top:calc(5px*var(--k));color:#B3B3B3}
+#morn{position:absolute;inset:0 0 auto;opacity:0}
+.kb{position:absolute;left:86px;top:219px;width:1268px;height:520px}
+.k{position:absolute;border-radius:16px;background:#171717;color:#606060;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:500;font-size:20px;line-height:24px;transition:background .5s,color .5s,translate .3s}
+.k.hit{background:#3A3A3A;color:#A5A5A5;translate:0 4px;transition-duration:.04s}
+.k.s{font-size:14px}.k.half{border-radius:11px;font-size:15px}
+.k.mod{background:#2B2A24;color:var(--sponge);box-shadow:inset 0 0 0 2px var(--sponge);font-weight:700;font-size:25px;line-height:30px;cursor:pointer;transition-duration:.08s}
+.k.mod small{font-weight:600;font-size:13px;line-height:16px;margin-top:2px}
+.over:not(.leaving) .k.mod.on{background:var(--sponge);color:var(--ink);translate:0 3px}
+.mouse{position:absolute;left:50%;top:calc(50% + 321px*var(--k));translate:-50% 0;padding:12px 16px;font-weight:600;font-size:max(14px,calc(17px*var(--k)));line-height:20px;color:#B3B3B3;white-space:nowrap}
+@media (hover:hover){.mouse:hover{color:#fff}}
+.pod{position:absolute;left:504px;top:378px;width:432px;height:144px;border-radius:72px;background:#1C1C1C;display:flex;padding:8px}
+.pod span{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:40px;letter-spacing:-.02em;color:#8A8A8A}
+.hero{position:absolute;left:786px;top:435px;width:0;height:0}
+.hero .tap{position:absolute;transform-origin:0 40px;transition:scale .09s,translate .09s;cursor:pointer}
+.hero .cap{position:absolute;translate:-50% -50%}
+.hero.down .tap{scale:.9;translate:0 4px}
+.hero .cap::before{content:"";position:absolute;inset:0;border-radius:24%;box-shadow:0 0 0 4px var(--sponge);opacity:0;scale:.92;transition:.18s;z-index:-1}
+.wake .hero .cap{isolation:isolate}.wake .hero .cap::before{opacity:1;scale:1}
+.zs{position:absolute;left:0;top:0;color:var(--sponge)}
+.zs .z{transition:scale .3s cubic-bezier(.34,1.56,.64,1)}
+/* The z's swell while keys are held, tremble at three, and pop when he is woken. */
+.s1 .zs .z1,.s2 .zs .z{scale:1.3}.s3 .zs .z{scale:1.5}
+@keyframes quiver{from{rotate:-7deg}to{rotate:7deg}}
+.wake .zs .z{animation:quiver .07s linear infinite alternate}
+.fx{position:absolute;left:786px;top:435px;width:0;height:0;pointer-events:none}
+.fx>*{position:absolute;opacity:0;background:var(--sponge)}
+@keyframes breathe{50%{scale:1.035}}
+.hero.rest .tap{animation:breathe 4.4s ease-in-out infinite}
+.s1 .hero.rest .tap,.s2 .hero.rest .tap,.s3 .hero.rest .tap,.hero.down .tap{animation:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sponge{position:absolute;left:-46px;top:-32px;width:92px;pointer-events:none;opacity:0;transition:opacity .2s}
+@media (hover:hover){.over.wiping{cursor:none}}
+.wiping .sponge{opacity:1}
+
+@media (max-width:760px),(max-aspect-ratio:1/1){
+  h1{font-size:clamp(36px,10.6vw,76px)}
+  .facts{font-size:13px;line-height:18px;position:absolute;right:0;top:0}
+  .dock{left:var(--pad);right:var(--pad);translate:none;height:92px;gap:10px;--m:92px}
+  .dl{flex:1.55;width:auto}.lock{flex:1;width:auto}.key span{font-size:clamp(17px,5vw,24px)}
+  .head{top:13svh}.head div{font-size:34px}.head p{font-size:17px}
+  .mouse{top:auto;bottom:9svh;font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){.hero.rest .tap,.doze .lock span,.wake .zs .z{animation:none}}
+</style>
+</head>
+<body>
+<div class="board" aria-hidden="true"></div>
+<header class="top"><div><a class="mark" href="./">wipe</a><h1>Put your keys to sleep while you clean them.</h1></div>
+<ul class="facts"><li>Free and <a href="https://github.com/danilosierrac/wipe">open source</a></li><li>macOS 14 or later, <a href="https://github.com/danilosierrac/wipe#install">how to install</a></li><li>Made by <a href="https://github.com/danilosierrac">Danilo Sierra</a></li><li>Font <a href="https://allo.joshpuckett.me/">Allo</a> by <a href="https://joshpuckett.me">Josh Puckett</a></li></ul></header>
+<button class="home" aria-label="Put him to sleep"><div class="cap awake" id="wm"></div><span class="z z1">z</span><span class="z z2">z</span></button>
+<div class="dock"><a class="key dl" href="https://github.com/danilosierrac/wipe/releases/latest/download/Wipe.zip"><span>Download for Mac</span></a><button class="key lock"><span>Lock keyboard</span></button></div>
+
+<div class="over" role="dialog" aria-label="Wipe lock screen" hidden>
+  <div class="scene"><div class="kb" aria-hidden="true"></div>
+    <div class="pod" aria-hidden="true"><span>Awake</span><span>Asleep</span></div>
+    <div class="hero"><div class="tap"><div class="cap" id="hm"></div></div></div>
+    <div class="zs" aria-hidden="true"><span class="z z1" style="left:833px;top:382px;font-size:22px">z</span><span class="z z2" style="left:850px;top:355px;font-size:32px">z</span></div><div class="fx" aria-hidden="true"></div></div>
+  <div class="head" aria-live="polite"><div id="say">Your keys are asleep</div><div id="morn" aria-hidden="true">Good morning</div><p></p></div>
+  <canvas aria-hidden="true"></canvas>
+  <button class="mouse">Unlock with the mouse</button>
+  <svg class="sponge" viewBox="0 0 92 64" aria-hidden="true"><rect y="4" width="92" height="60" rx="17" fill="#D99F06"/><rect width="92" height="54" rx="17" fill="#FFD12E"/><g fill="#EDB314"><circle cx="20" cy="17" r="5"/><circle cx="42" cy="33" r="6.5"/><circle cx="68" cy="16" r="6"/><circle cx="73" cy="38" r="3.6"/><circle cx="21" cy="38" r="3.4"/><circle cx="46" cy="12" r="3"/></g></svg>
+</div>
+
+<script>
+const IRIS='cubic-bezier(.7,0,.2,1)',HOUSE='cubic-bezier(.16,1,.3,1)',SPRING='cubic-bezier(.34,1.56,.64,1)',WAKE=1400;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],wait=ms=>new Promise(r=>setTimeout(r,ms));
+const still=matchMedia('(prefers-reduced-motion:reduce)'),touch=matchMedia('(hover:none)');
+const face=u=>`<div class="lid"></div><svg viewBox="0 0 100 100" aria-hidden="true"><g class="face" fill="none" stroke="#1A1A21" stroke-width="4.2" stroke-linecap="round"><path class="shut" d="M25.5 39.25Q33 48.25 40.5 39.25"/><path class="shut" d="M59.5 39.25Q67 48.25 74.5 39.25"/><g class="eyes" fill="#1A1A21" stroke="none"><circle class="open" cx="33" cy="41.5" r="5.25"/><circle class="open" cx="67" cy="41.5" r="5.25"/><ellipse class="yawn" cx="50" cy="61" rx="7.5" ry="9.5"/></g><path class="smile" d="M44.5 54.5Q50 61.5 55.5 54.5"/></g>${u?'<text class="u" x="50" y="26" text-anchor="middle" font-size="21" font-weight="800" fill="#1A1A21">U</text>':''}</svg>`;
+$('#wm').innerHTML=face(0);$('#hm').innerHTML=face(1);
+const root=document.documentElement,board=$('.board'),homeEl=$('.home'),wm=$('#wm'),hm=$('#hm'),over=$('.over'),hero=$('.hero'),pod=$('.pod'),head=$('.head'),hint=$('.head p'),kb=$('.kb'),lockKey=$('.lock'),mouse=$('.mouse'),zs=$$('.zs .z'),fx=$('.fx');
+
+/* The two keyboards share one list of keys: [label, code, width]. */
+const row=(labels,codes)=>labels.split(' ').map((l,i)=>[l,codes.split(' ')[i],1]);
+const D='Digit',K='Key',keysOf=s=>[...s].map(c=>K+c).join(' ');
+const FN=[...Array(12)].map((_,i)=>['F'+(i+1),'F'+(i+1),1]);
+const NUM=row('` 1 2 3 4 5 6 7 8 9 0 - =',`Backquote ${[1,2,3,4,5,6,7,8,9,0].map(n=>D+n).join(' ')} Minus Equal`);
+const QW=row('Q W E R T Y U I O P [ ]',keysOf('QWERTYUIOP')+' BracketLeft BracketRight'),AS=row("A S D F G H J K L ; '",keysOf('ASDFGHJKL')+' Semicolon Quote'),ZX=row('Z X C V B N M , . /',keysOf('ZXCVBNM')+' Comma Period Slash');
+const ghosts=new Map,keys=[],byCode=new Map;
+
+const add=(t,code,x,y,w,h=80,c='')=>{const d=document.createElement('div');d.className='k '+c;d.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;d.innerHTML=t;kb.append(d);keys.push({d,x:x+w/2,y:y+h/2});if(code)byCode.set(code,d);return d};
+[[['esc','Escape',1.5],...FN,['','',1]],[...NUM,['⌫','Backspace',1.5]],[['⇥','Tab',1.5],...QW,['\\','Backslash',1]],[['caps','CapsLock',1.75],...AS,['↩','Enter',1.75]],[['⇧','ShiftLeft',2.25],...ZX,['⇧','ShiftRight',2.25]],[['fn','Fn',1],['⌃','',1,'control'],['⌥','',1,'option'],['⌘','',1.25,'command'],['','Space',5],['⌘','',1.25],['⌥','',1]]].forEach((r,y)=>{let x=0;r.forEach(([l,code,u,m])=>{if(l!=='U'){const d=add(m?`${l}<small>${m}</small>`:l,code,x,y*88,u*88-8,80,m?'mod':/^(F\d|esc|fn|caps)/.test(l)?'s':'');if(m)d.dataset.m=m}x+=u*88})});
+add('◂','ArrowLeft',1012,482,80,38,'half');add('▴','ArrowUp',1100,440,80,38,'half');add('▾','ArrowDown',1100,482,80,38,'half');add('▸','ArrowRight',1188,482,80,38,'half');
+let labels=null;navigator.keyboard?.getLayoutMap?.().then(m=>{labels=m;for(const[c,d]of byCode){const l=m.get(c);if(l&&/^(Key|Digit|Back(quote|slash)|Bracket|Semi|Quote|Comma|Period|Slash|Minus|Equal)/.test(c))d.textContent=l==='ß'?l:l.toUpperCase()}layout()}).catch(()=>{});
+
+let k=1,ux=786,W=0,H=0;
+const small=()=>W<=760||W<=H;
+function layout(){W=innerWidth;H=document.body.clientHeight;const s=small(),pad=parseFloat(getComputedStyle(root).getPropertyValue('--pad'))||Math.min(30,Math.max(18,W*.018));
+  const p=s?Math.min(W*.42,H*.235):Math.min(H*.215,W*.165),m=p*.935;root.style.setProperty('--p',p+'px');root.style.setProperty('--m',m+'px');
+  k=s?Math.min(W/470,H/760):Math.min(W/1440,H/900);root.style.setProperty('--k',k);ux=s?720:786;kb.style.left=ux-700+'px';hero.style.left=ux+'px';$('.zs').style.left=ux-786+'px';fx.style.left=ux+'px';
+  mouse.textContent=touch.matches?'Unlock':'Unlock with the mouse';if(state==='open')say();
+  const cx=W/2,dockY=H-pad-m/2,n=Math.max(1,Math.round((dockY-H*.47)/p)),cy=s?H*.56:dockY-n*p;homeEl.style.left=cx+'px';homeEl.style.top=cy+'px';
+  // Real key centres around U, in key widths. Rows run on as blank keys past the end.
+  board.innerHTML='';ghosts.clear();const rows={'-2':[FN,-6],'-1':[NUM,-7.5],0:[QW,-6],1:[AS,-5.75],2:[ZX,-5.25]},span=Math.ceil(W/2/p)+1,text=[$('.mark'),$('h1'),$('.facts')].flatMap(e=>{const g=document.createRange();g.selectNodeContents(e);return[...g.getClientRects()].map(t=>({left:t.left,right:t.right,top:t.top+t.height*.15,bottom:t.bottom-t.height*.15}))});
+  for(let r=-Math.ceil(cy/p)-1;r*p+cy<H+m;r++){const dock=!s&&r===n,[list,first]=dock?[[],0]:rows[r]||[[],r%2?.25:0];
+    for(let i=Math.floor(-span-first);i<=span-first;i++){let x=first+i;if(dock){x=i+.5;if(Math.abs(x)<3)continue;x=Math.sign(x)*(Math.abs(x)-.375)}
+      if(!r&&!x)continue;const[l,code]=(!dock&&list[i])||['',''],X=cx+x*p,Y=cy+r*p;if(X<-m||X>W+m)continue;
+      const d=document.createElement('div'),dist=Math.hypot(x,r),mute=text.some(t=>X+m/2>t.left-6&&X-m/2<t.right+6&&Y+m/2>t.top&&Y-m/2<t.bottom);d.className='g'+(l.length>1?' f':'')+(mute||Y<m*.3||s&&Y>H-pad-92-m*.2?' mute':'');
+      d.style.cssText=`left:${X-m/2}px;top:${Y-m/2}px;--o:${(mute?.13:Math.max(.15,.62-dist*.13)).toFixed(3)}`;const lab=labels?.get(code);d.innerHTML=`<i>${code&&!/^F/.test(code)&&lab?(lab==='ß'?lab:lab.toUpperCase()):l}</i>`;board.append(d);d.dist=dist;if(code)ghosts.set(code,d)}}
+  fitDust()}
+
+/* Awake: he watches the cursor, blinks, and nods off when nothing happens. */
+let state='open',anims=[],held={},idle=0,dozing=false;
+function look(x,y){const r=homeEl.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,d=Math.hypot(dx,dy)||1,a=Math.min(1,d/260);$('.face',wm).style.transform=`translate(${dx/d*a*6}px,${dy/d*a*(dy<0?7:5)}px)`}
+function doze(on){if(dozing===on)return;dozing=on;document.body.classList.toggle('doze',on);wm.classList.toggle('awake',!on);if(on)$('.face',wm).style.transform='translateY(3px)';else if(!still.matches)wm.animate([{scale:'1'},{scale:'.96 1.07'},{scale:'1'}],{duration:280,easing:HOUSE})}
+const stay=()=>{clearTimeout(idle);if(state==='open'){doze(false);idle=setTimeout(()=>state==='open'&&doze(true),6500)}};
+addEventListener('pointermove',e=>{if(state==='open'){stay();look(e.clientX,e.clientY)}});
+(async()=>{for(;;){await wait(2600+Math.random()*3200);if(state==='open'&&!dozing&&!still.matches){wm.classList.remove('awake');await wait(110);if(!dozing)wm.classList.add('awake')}}})();
+const dip=(d,ms=120)=>{if(!d)return;d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),ms)};
+board.addEventListener('pointerdown',e=>dip(e.target.closest('.g')));
+
+/* Dust on the dark screen. Wiping pushes it away. */
+const cv=$('canvas'),cx2=cv.getContext('2d');let dust=[],running=false,last=null;
+function fitDust(){const r=Math.min(2,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;cx2.setTransform(r,0,0,r,0,0);if(dust.length)draw()}
+function sprinkle(){const n=Math.round(Math.min(190,Math.max(70,W*H/7200)));dust=[...Array(n)].map(()=>({x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()**3*2.6,a:.3+Math.random()*.5,hair:Math.random()<.13,t:Math.random()*6.3,l:9+Math.random()*16,b:(Math.random()-.5)*14,vx:0,vy:0,on:1,gone:false}));draw()}
+function draw(){cx2.clearRect(0,0,W,H);for(const s of dust){if(s.on<=0)continue;cx2.globalAlpha=s.a*s.on;if(s.hair){const c=Math.cos(s.t)*s.l/2,n=Math.sin(s.t)*s.l/2;cx2.strokeStyle='#DCD6C8';cx2.lineWidth=1.1;cx2.beginPath();cx2.moveTo(s.x-c,s.y-n);cx2.quadraticCurveTo(s.x-n/s.l*s.b,s.y+c/s.l*s.b,s.x+c,s.y+n);cx2.stroke()}else{cx2.fillStyle='#E9E3D5';cx2.beginPath();cx2.arc(s.x,s.y,s.r,0,7);cx2.fill()}}cx2.globalAlpha=1}
+function tick(){let busy=false;for(const s of dust)if(s.gone&&s.on>0){s.x+=s.vx;s.y+=s.vy;s.vx*=.93;s.vy=s.vy*.93+.12;s.t+=.06;s.on-=.03;busy=true}draw();if(busy)requestAnimationFrame(tick);else running=false}
+function wipe(x,y){const from=last||{x,y};last={x,y};const dx=x-from.x,dy=y-from.y,len=dx*dx+dy*dy,before=dust.some(s=>!s.gone);
+  for(const s of dust){if(s.gone)continue;const t=len?Math.max(0,Math.min(1,((s.x-from.x)*dx+(s.y-from.y)*dy)/len)):0;if(Math.hypot(s.x-from.x-dx*t,s.y-from.y-dy*t)<46){s.gone=true;s.vx=Math.max(-14,Math.min(14,dx*.22))+Math.random()*2-1;s.vy=Math.max(-14,Math.min(14,dy*.22))+Math.random()*2-1}}
+  if(!running&&dust.some(s=>s.gone&&s.on>0)){running=true;requestAnimationFrame(tick)}
+  if(before&&!dust.some(s=>!s.gone))spotless()}
+let shine=0;function spotless(){$('#say').textContent='Spotless';clearTimeout(shine);shine=setTimeout(()=>$('#say').textContent='Your keys are asleep',2200)}
+const sponge=$('.sponge');let tilt=0;
+over.addEventListener('pointermove',e=>{const can=state==='locked'&&!e.target.closest('.mouse,.mod,.hero');over.classList.toggle('wiping',can);if(!can){last=null;return}tilt+=(Math.max(-22,Math.min(22,e.movementX*1.6))-tilt)*.25;sponge.style.transform=`translate(${e.clientX}px,${e.clientY}px) rotate(${tilt}deg)`;wipe(e.clientX,e.clientY)});
+over.addEventListener('pointerdown',e=>{last=null;if(state!=='locked')return;if(e.pointerType!=='mouse')return;const q=keys.find(q=>{const r=q.d.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});if(q&&!q.d.dataset.m)dip(q.d)});
+for(const t of ['pointerup','pointercancel','pointerleave'])over.addEventListener(t,e=>{if(t==='pointerleave'||e.pointerType!=='mouse'){last=null;over.classList.remove('wiping')}});
+
+/* Sleep and wake. */
+const A=(el,frames,o)=>{const a=el.animate(frames,{fill:'both',...o});anims.push(a);return a};
+const done=()=>Promise.all(anims.map(a=>a.finished)).catch(()=>{});
+const toScene=(x,y)=>[(x-W/2)/k+720,(y-H/2)/k+450],at=(x,y)=>({transform:`translate(${x-ux}px,${y-435}px)`});
+const eyes=()=>$$('.open,.shut',hm).forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+function say(){const all=held.control&&held.option&&held.command;hint.textContent=touch.matches?'Wipe the dust, then tap him to wake them':all?'Now tap U':'Hold ⌃ ⌥ ⌘ and tap U to wake them'}
+function hold(h){const n=q=>['control','option','command'].filter(m=>q[m]).length,was=n(held),now=n(h);held=h;$$('.mod').forEach(d=>d.classList.toggle('on',!!h[d.dataset.m]));
+  // Holding keys only makes him stir. The tap on U is what wakes him.
+  over.classList.toggle('wake',now===3&&state==='locked');for(const i of [1,2,3])over.classList.toggle('s'+i,state==='locked'&&now===i);if(state==='locked'&&was!==now)stir();say()}
+const stir=()=>still.matches||hm.animate([0,-7,6,-3,0].map(r=>({rotate:r+'deg'})),{duration:440,easing:'ease-in-out'});
+
+async function lock(e){if(state!=='open')return;clearTimeout(idle);doze(false);state='locking';const el=e?.currentTarget||lockKey,b=el.getBoundingClientRect(),c=`${b.left+b.width/2}px ${b.top+b.height/2}px`,R=Math.hypot(W,H)*1.05;over.hidden=false;hold({});$('#say').textContent='Your keys are asleep';anims=[];sprinkle();
+  if(still.matches){pod.style.opacity=0;A(over,[{opacity:0},{opacity:1}],{duration:200});A($('.face',hm),[{transform:'translateY(6px)'},{transform:'translateY(6px)'}],{duration:1});await done();if(state==='locking'){hm.classList.remove('awake');state='locked'}return}
+  pod.style.opacity='';hm.classList.add('awake');const fwd={fill:'forwards'};
+  A(over,[{clipPath:`circle(0px at ${c})`},{clipPath:`circle(${R}px at ${c})`}],{duration:640,easing:IRIS});
+  A(pod,[{opacity:0,scale:'.9',filter:'blur(8px)'},{opacity:1,scale:'1',filter:'blur(0px)'}],{duration:420,delay:420,easing:HOUSE});
+  A(hero,[{opacity:0,filter:'blur(8px)'},{opacity:1,filter:'blur(0px)'}],{duration:420,delay:420,easing:HOUSE});
+  const L=at(616,450),R2=at(824,450);A(hero,[L,L],{duration:1});A(hero,[L,R2],{duration:460,delay:900,easing:SPRING,...fwd});A(hero,[R2,at(ux,435)],{duration:620,delay:1540,easing:IRIS,...fwd});
+  A(hm,[{width:'208px',height:'128px',borderRadius:'64px'},{width:'80px',height:'80px',borderRadius:'19.2px'}],{duration:620,delay:1540,easing:IRIS});
+  A($('.lid',hm),[{inset:'0% 0% 0% 0%',borderRadius:'64px'},{inset:'4% 7% 16% 7%',borderRadius:'16.8px'}],{duration:620,delay:1540,easing:IRIS});
+  A($('.face',hm),[{transform:'translateY(6px)'},{transform:'translateY(6px)'}],{duration:1});
+  $$('.open',hm).forEach(e=>A(e,[{opacity:1},{opacity:0}],{duration:90,delay:1080}));$$('.shut',hm).forEach(e=>A(e,[{opacity:0},{opacity:1}],{duration:90,delay:1080}));
+  A($('.u',hm),[{opacity:0},{opacity:1}],{duration:200,delay:1940});A(pod,[{opacity:1,scale:'1'},{opacity:0,scale:'.96'}],{duration:220,delay:1540,easing:'ease-in',...fwd});
+  keys.forEach(q=>A(q.d,[{opacity:0,transform:'translateY(10px) scale(.92)'},{opacity:1,transform:'none'}],{duration:420,delay:1820+Math.hypot(q.x-700,q.y-216)*.55,easing:HOUSE}));
+  A(head,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:1900,easing:HOUSE});A(mouse,[{opacity:0},{opacity:1}],{duration:300,delay:2340});A(cv,[{opacity:0},{opacity:1}],{duration:900,delay:2000});
+  zs.forEach((z,i)=>A(z,[{opacity:0,transform:'translate(-8px,10px) scale(.6)'},{opacity:1,transform:'none'}],{duration:420,delay:2180+i*140,easing:SPRING}));
+  await done();if(state!=='locking')return;hm.classList.remove('awake');eyes();zs.forEach(z=>z.getAnimations().forEach(a=>a.cancel()));state='locked';hero.classList.add('rest');hold(held)}
+
+async function unlock(){if(state==='open'||state==='leaving')return;const focus=over.contains(document.activeElement);anims.forEach(a=>a.finish());state='leaving';anims=[];clearTimeout(shine);hero.classList.remove('rest');eyes();over.classList.remove('wake','wiping');over.classList.add('leaving');hm.classList.add('awake');$('.face',wm).style.transform='';
+  if(still.matches)A(over,[{opacity:1},{opacity:0}],{duration:200});else{
+  // He pops up, yawns and stretches, opens one eye, then the other, blinks and hops. Then he goes home.
+  const t=(el,f,to)=>A(el,(f[0][0]?[[0,f[0][1]],...f]:f).map(([s,v],i,a)=>({offset:s/a.at(-1)[0],easing:'ease-in-out',...to(v)})),{duration:f.at(-1)[0]*1000});
+  const op=v=>({opacity:v}),no=v=>({opacity:1-v}),blink=[[1.04,1],[1.07,0],[1.1,0],[1.13,1]],L=[[.76,0],[.8,1],...blink],R1=[[.9,0],[.94,1],...blink];
+  t($('.tap'),[[0,[.9,.9,0]],[.1,[.93,1.1,-15]],[.26,[1.1,.88,0]],[.38,[1,1,0]],[.6,[.94,1.15,0]],[.74,[1.05,.93,0]],[.84,[1,1,0]],[1.08,[1,1,0]],[1.16,[1.06,.92,0]],[1.27,[.95,1.08,-14]],[1.4,[1,1,0]]],([x,y,h])=>({transform:`translateY(${h}px) scale(${x},${y})`}));
+  const[oL,oR]=$$('.open',hm),[sL,sR]=$$('.shut',hm);t(oL,L,op);t(sL,L,no);t(oR,R1,op);t(sR,R1,no);
+  t($('.yawn',hm),[[.3,0],[.32,.12],[.46,1],[.62,1],[.72,.12],[.74,0]],v=>({opacity:v?1:0,transform:`translateY(${-5*(1-v)}px) scale(${.47+.53*v},${.21+.79*v})`}));t($('.smile',hm),[[.3,1],[.32,0],[.72,0],[.74,1]],op);
+  // The z's pop, action lines when his eyes open, stars around his hop.
+  const bit=(css,frames,delay,duration,easing='linear')=>{const e=document.createElement('i');e.style.cssText=css;fx.append(e);A(e,frames,{delay,duration,easing,fill:'none'})};
+  const burst=(x,y,delay,duration,n,r0,r1,w,h)=>{for(let i=0;i<n;i++){const a=(i+.5)/n*360,f=(r,s)=>`translate(${x}px,${y}px) rotate(${a+90}deg) translateY(${-r}px) scale(${w===h?s:1},${s})`;bit(`left:${-w/2}px;top:${-h/2}px;width:${w}px;height:${h}px;border-radius:9px`,[{transform:f(r0,1),opacity:1,easing:HOUSE},{transform:f(r0+(r1-r0)*.96,1),opacity:1,offset:.4},{transform:f(r1,0),opacity:1}],delay,duration)}};
+  zs.forEach((z,i)=>{const s=+getComputedStyle(z).scale||1;A(z,[{scale:s,opacity:1},{scale:s+.6,opacity:1,offset:.96},{scale:s+.6,opacity:0}],{delay:i*100,duration:80})});
+  burst(53,-42,60,550,8,10,40,11,11);burst(72,-64,160,550,8,10,56,11,11);burst(0,0,900,620,12,62,112,7,32);
+  [[-98,-52,46],[-52,-112,26,1],[24,-122,54],[92,-88,30,1],[118,-14,42],[-120,24,24,1]].forEach(([x,y,s,w],i)=>{const f=(p,d,c)=>({transform:`translate(${x*p}px,${y*p}px) rotate(${d}deg) scale(${c})`,opacity:1});
+    bit(`left:${-s/2}px;top:${-s/2}px;width:${s}px;height:${s}px;clip-path:path('M${s/2} 0Q${s*.62} ${s*.38} ${s} ${s/2}Q${s*.62} ${s*.62} ${s/2} ${s}Q${s*.38} ${s*.62} 0 ${s/2}Q${s*.38} ${s*.38} ${s/2} 0Z');${w?'background:#fff':''}`,[f(.8,-30,0),{...f(.88,-6,1),offset:.32},f(1,30,0)],1160+i*50,750,'ease-in-out')});
+  t(hint,[[0,1],[.15,0]],op);t($('#say'),[[.62,1],[.76,0]],op);t($('#morn'),[[.78,0],[.94,1]],v=>({opacity:v,scale:String(.94+.06*v)}));
+  keys.forEach(q=>{const s=.88+Math.hypot(q.x-700,q.y-216)*.0005;t(q.d,[[s,0],[s+.09,1],[s+.24,0]],v=>({translate:`0 ${-7*v}px`,filter:`brightness(${1+1.6*v})`}))});
+  const h=homeEl.getBoundingClientRect(),mx=h.left+h.width/2,my=h.top+h.height/2,mw=h.width/k,R=Math.hypot(W,H)*1.05,c=`${mx}px ${my}px`;
+  [head,kb,mouse,cv].forEach(e=>A(e,[{opacity:1,scale:'1'},{opacity:0,scale:'.98'}],{duration:220,delay:WAKE,easing:'ease-in'}));
+  A(hero,[at(ux,435),at(...toScene(mx,my))],{duration:600,delay:WAKE+60,easing:IRIS});A(hm,[{width:'80px',height:'80px',borderRadius:'19.2px'},{width:mw+'px',height:mw+'px',borderRadius:mw*.24+'px'}],{duration:600,delay:WAKE+60,easing:IRIS});A($('.lid',hm),[{borderRadius:'16.8px'},{borderRadius:mw*.21+'px'}],{duration:600,delay:WAKE+60,easing:IRIS});
+  A($('.face',hm),[{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:240,delay:WAKE+120,easing:HOUSE});A($('.u',hm),[{opacity:1},{opacity:0}],{duration:120,delay:WAKE+60});
+  A(over,[{clipPath:`circle(${R}px at ${c})`},{clipPath:`circle(0px at ${c})`}],{duration:700,delay:WAKE+240,easing:IRIS})}
+  await done();over.hidden=true;[over,...$$('*',over)].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));anims=[];dust=[];fx.innerHTML='';over.classList.remove('leaving');state='open';hold({});stay();
+  if(!still.matches){wm.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:320,easing:HOUSE});$$('.g').forEach(d=>d.animate([{translate:'0'},{translate:'0 -9px'},{translate:'0'}],{duration:320,delay:d.dist*70,easing:'ease-out'}))}if(focus)lockKey.focus({focusVisible:false})}
+const tapU=()=>{if(state!=='locked')return;if(!touch.matches&&!(held.control&&held.option&&held.command)){stir();return}hero.classList.add('down');setTimeout(()=>{hero.classList.remove('down');unlock()},120)};
+
+lockKey.onclick=homeEl.onclick=lock;mouse.onclick=unlock;$('.tap').onclick=tapU;$$('.mod').forEach(d=>d.onclick=()=>state==='locked'&&hold({...held,[d.dataset.m]:!held[d.dataset.m]}));
+const onKey=e=>{const down=e.type==='keydown';
+  if(state==='open'){if(down&&!e.repeat){stay();if(e.code==='KeyU'&&!still.matches)wm.animate([{scale:'1'},{scale:'1.05 .9'},{scale:'1'}],{duration:220});else dip(ghosts.get(e.code))}return}
+  if(state==='leaving'||e.key==='Tab')return;if(e.key==='Escape'){unlock();return}if((e.key==='Enter'||e.key===' ')&&document.activeElement===mouse)return;e.preventDefault();
+  if(/^(Control|Alt|Meta)/.test(e.key))hold({control:e.ctrlKey,option:e.altKey,command:e.metaKey});
+  else if(down&&state==='locked'){if(e.code==='KeyU'){if(e.ctrlKey&&e.altKey&&e.metaKey){hold({control:1,option:1,command:1});tapU()}else stir()}else dip(byCode.get(e.code),150)}};
+addEventListener('keydown',onKey);addEventListener('keyup',onKey);addEventListener('blur',()=>state==='locked'&&hold({}));
+addEventListener('resize',layout);document.fonts?.ready.then(layout);layout();stay();
+if(!still.matches)$$('.g').forEach(d=>d.animate([{opacity:0,scale:'.86'},{opacity:getComputedStyle(d).opacity,scale:'1'}],{duration:520,delay:80+d.dist*85,easing:HOUSE,fill:'backwards'}));
+</script>
+</body></html>
