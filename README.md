@@ -1,6 +1,6 @@
 # Wipe
 
-Puts your Mac's keys to sleep while you clean them. [Try the demo](https://danilosierrac.github.io/wipe/).
+Puts your Mac's keys to sleep while you clean them. [See how it works](https://danilosierrac.github.io/wipe/).
 
 ![The lock screen: a sleeping keyboard with the unlock keys lit](docs/lock.png)
 
