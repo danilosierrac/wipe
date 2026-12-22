@@ -27,7 +27,7 @@
 <link rel="preload" href="allo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Allo;src:url(allo.woff2) format('woff2');font-weight:100 900;font-display:swap}
-:root{--sponge:#FFD12E;--ink:#1A1A21;--side:#CCD1DE;--pad:clamp(18px,1.8vw,30px);--m:170px;--p:182px;--k:1}
+:root{--sponge:#FFD12E;--ink:#1A1A21;--side:#CCD1DE;--pad:clamp(18px,1.8vw,30px);--m:170px;--p:182px;--k:1;--v:1}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:var(--sponge)}
 body{position:relative;height:100svh;overflow:hidden;font-family:Allo,ui-rounded,system-ui,sans-serif;font-variation-settings:"ROND" 100;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -45,7 +45,7 @@ svg{display:block;overflow:visible}
 .g.mute i{color:#0000}
 .top{position:absolute;inset:var(--pad) var(--pad) auto;display:flex;justify-content:space-between;align-items:flex-start;gap:24px;pointer-events:none}
 .top a{pointer-events:auto}
-.mark{font-weight:900;font-size:44px;line-height:40px;letter-spacing:-.03em;text-decoration:none}
+.mark{font-weight:900;font-size:calc(44px*var(--v));line-height:.91;letter-spacing:-.03em;text-decoration:none}
 h1{font-weight:800;font-size:clamp(20px,min(4.1vw,7.2svh),84px);line-height:1.02;letter-spacing:-.025em;margin-top:clamp(16px,3.4svh,34px);max-width:8.3em}
 .facts{list-style:none;padding:0;text-align:right;font-weight:600;font-size:15px;line-height:22px;flex:none}
 .home{position:absolute;width:var(--m);height:var(--m);translate:-50% -50%;border-radius:24%}
@@ -77,9 +77,9 @@ h1{font-weight:800;font-size:clamp(20px,min(4.1vw,7.2svh),84px);line-height:1.02
 .over{position:absolute;inset:0;background:#000;color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 .over[hidden]{display:none}
 .scene{position:absolute;left:50%;top:50%;width:1440px;height:900px;margin:-450px 0 0 -720px;scale:var(--k)}
-.head{position:absolute;left:0;right:0;top:calc(50% - 353px*var(--k));text-align:center;pointer-events:none}
-.head div{font-weight:800;font-size:calc(40px*var(--k));line-height:1.2}.head p{font-weight:500;font-size:max(15px,calc(20px*var(--k)));line-height:1.3;margin-top:calc(5px*var(--k));color:#B3B3B3}
-#morn{position:absolute;inset:0 0 auto;opacity:0}
+.head{position:absolute;left:0;right:0;bottom:calc(50% + 231px*var(--k) + max(12px,26px*var(--k)));text-align:center;text-wrap:balance;pointer-events:none}
+.head div{font-weight:800;font-size:max(19px,calc(52px*var(--k)));line-height:1.15;letter-spacing:-.015em}.head p{font-weight:500;font-size:max(14px,calc(25px*var(--k)));line-height:1.3;margin-top:calc(5px*var(--k));color:#B3B3B3}
+#morn{position:absolute;inset:0;opacity:0}
 .kb{position:absolute;left:86px;top:219px;width:1268px;height:520px}
 .k{position:absolute;border-radius:16px;background:#171717;color:#606060;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:500;font-size:20px;line-height:24px;transition:background .5s,color .5s,translate .3s}
 .k.hit{background:#3A3A3A;color:#A5A5A5;translate:0 4px;transition-duration:.04s}
@@ -87,7 +87,7 @@ h1{font-weight:800;font-size:clamp(20px,min(4.1vw,7.2svh),84px);line-height:1.02
 .k.mod{background:#2B2A24;color:var(--sponge);box-shadow:inset 0 0 0 2px var(--sponge);font-weight:700;font-size:25px;line-height:30px;cursor:pointer;transition-duration:.08s}
 .k.mod small{font-weight:600;font-size:13px;line-height:16px;margin-top:2px}
 .over:not(.leaving) .k.mod.on{background:var(--sponge);color:var(--ink);translate:0 3px}
-.mouse{position:absolute;left:50%;top:calc(50% + 321px*var(--k));translate:-50% 0;padding:12px 16px;font-weight:600;font-size:max(14px,calc(17px*var(--k)));line-height:20px;color:#B3B3B3;white-space:nowrap}
+.mouse{position:absolute;left:50%;top:calc(50% + 321px*var(--k));translate:-50% 0;padding:12px 16px;font-weight:600;font-size:max(14px,calc(24px*var(--k)));line-height:1.2;color:#B3B3B3;white-space:nowrap}
 @media (hover:hover){.mouse:hover{color:#fff}}
 .pod{position:absolute;left:504px;top:378px;width:432px;height:144px;border-radius:72px;background:#1C1C1C;display:flex;padding:8px}
 .pod span{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:40px;letter-spacing:-.02em;color:#8A8A8A}
@@ -109,12 +109,12 @@ h1{font-weight:800;font-size:clamp(20px,min(4.1vw,7.2svh),84px);line-height:1.02
 .hero.rest .tap{animation:breathe 4.4s ease-in-out infinite}
 .s1 .hero.rest .tap,.s2 .hero.rest .tap,.s3 .hero.rest .tap,.hero.down .tap{animation:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sponge{position:absolute;left:-46px;top:-32px;width:92px;pointer-events:none;opacity:0;transition:opacity .2s}
+.sponge{position:absolute;width:calc(98px*var(--v));margin:calc(-31px*var(--v)) 0 0 calc(-49px*var(--v));pointer-events:none;opacity:0;scale:.5;transition:scale .26s cubic-bezier(.34,1.56,.64,1),opacity .14s}
 @media (hover:hover){.over.wiping{cursor:none}}
-.wiping .sponge{opacity:1}
+.wiping .sponge{opacity:1;scale:1}.wiping:active .sponge{scale:1.07 .86}.tuck .sponge{scale:.55}.over.tuck{cursor:pointer}
 /* On the unlock button you are the cheese. */
-.cheese{position:absolute;width:46px;margin:-19px 0 0 -3px;pointer-events:none;opacity:0;scale:.4;transition:scale .3s cubic-bezier(.34,1.56,.64,1),opacity .12s}
-.bait .cheese,.snack .cheese{opacity:1;scale:1}
+.cheese{position:absolute;width:calc(64px*var(--v));margin:calc(-26px*var(--v)) 0 0 calc(-3px*var(--v));transform-origin:6% 45%;pointer-events:none;opacity:0;scale:.5;rotate:-150deg;transition:scale .42s cubic-bezier(.34,1.56,.64,1),rotate .42s cubic-bezier(.34,1.4,.64,1),opacity .12s}
+.bait .cheese,.snack .cheese{opacity:1;scale:1;rotate:8deg}
 .cheese .bite,.mus,.mus .yum,.mus .gape{opacity:0}
 .over.bait .mouse,.over.snack,.over.snack *{cursor:none}
 .snack .mouse{color:#0000;outline:0;transition:color .15s}
@@ -130,7 +130,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .facts{font-size:13px;line-height:18px;position:absolute;right:0;top:0}
   .dock{left:var(--pad);right:var(--pad);translate:none;height:92px;gap:10px;--m:92px}
   .dl{flex:1.55;width:auto}.lock{flex:1;width:auto}.key span{font-size:clamp(17px,5vw,24px)}
-  .head{top:13svh}.head div{font-size:34px}.head p{font-size:17px}
+  .head{padding:0 16px}.head div{font-size:min(34px,9vw,5.2svh)}.head p{font-size:min(17px,4.5vw)}
   .mouse{top:auto;bottom:9svh;font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.hero.rest .tap,.doze .lock span,.wake .zs .z{animation:none}}
@@ -148,10 +148,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     <div class="pod" aria-hidden="true"><span>Awake</span><span>Asleep</span></div>
     <div class="hero"><div class="tap"><div class="cap" id="hm"></div></div></div>
     <div class="zs" aria-hidden="true"><span class="z z1" style="left:833px;top:382px;font-size:22px">z</span><span class="z z2" style="left:850px;top:355px;font-size:32px">z</span></div><div class="fx" aria-hidden="true"></div></div>
-  <div class="head" aria-live="polite"><div id="say">Your keys are asleep</div><div id="morn" aria-hidden="true">Good morning</div><p></p></div>
+  <div class="head" aria-live="polite"><div id="say">Your keys are asleep. Happy cleaning!</div><div id="morn" aria-hidden="true">Good morning</div><p></p></div>
   <canvas aria-hidden="true"></canvas>
   <button class="mouse">Unlock with the mouse</button>
-  <svg class="sponge" viewBox="0 0 92 64" aria-hidden="true"><rect y="4" width="92" height="60" rx="17" fill="#5DA84F"/><rect width="92" height="54" rx="17" fill="#FFD12E"/><g fill="#EDB314"><circle cx="20" cy="17" r="5"/><circle cx="42" cy="33" r="6.5"/><circle cx="68" cy="16" r="6"/><circle cx="73" cy="38" r="3.6"/><circle cx="21" cy="38" r="3.4"/><circle cx="46" cy="12" r="3"/></g></svg>
+  <svg class="sponge" viewBox="0 0 110 80" aria-hidden="true"><path d="M18 3C32 3 38 9 55 9C72 9 78 3 92 3Q107 3 107 18V40Q107 55 92 55C78 55 72 49 55 49C38 49 32 55 18 55Q3 55 3 40V18Q3 3 18 3Z" transform="translate(0 22)" fill="#3E8A3A"/><path d="M18 3C32 3 38 9 55 9C72 9 78 3 92 3Q107 3 107 18V40Q107 55 92 55C78 55 72 49 55 49C38 49 32 55 18 55Q3 55 3 40V18Q3 3 18 3Z" transform="translate(0 16)" fill="#62B055"/><path d="M18 3C32 3 38 9 55 9C72 9 78 3 92 3Q107 3 107 18V40Q107 55 92 55C78 55 72 49 55 49C38 49 32 55 18 55Q3 55 3 40V18Q3 3 18 3Z" transform="translate(0 7)" fill="#E0A20B"/><path d="M18 3C32 3 38 9 55 9C72 9 78 3 92 3Q107 3 107 18V40Q107 55 92 55C78 55 72 49 55 49C38 49 32 55 18 55Q3 55 3 40V18Q3 3 18 3Z" transform="translate(0 0)" fill="#FFD12E"/><g fill="#DE9F08"><ellipse cx="31.8" cy="16.3" rx="2.9" ry="2.3" transform="rotate(-29 31.8 16.3)"/><ellipse cx="16.9" cy="25.9" rx="2.5" ry="1.8" transform="rotate(-33 16.9 25.9)"/><ellipse cx="30.5" cy="30.2" rx="2.5" ry="1.8" transform="rotate(-27 30.5 30.2)"/><ellipse cx="34.0" cy="43.2" rx="1.6" ry="1.1" transform="rotate(-7 34.0 43.2)"/><ellipse cx="81.4" cy="19.2" rx="2.1" ry="1.8" transform="rotate(7 81.4 19.2)"/><ellipse cx="18.6" cy="32.4" rx="2.9" ry="2.3" transform="rotate(-18 18.6 32.4)"/><ellipse cx="85.0" cy="13.2" rx="2.3" ry="1.8" transform="rotate(-1 85.0 13.2)"/><ellipse cx="85.6" cy="29.3" rx="2.8" ry="2.3" transform="rotate(-4 85.6 29.3)"/><ellipse cx="48.9" cy="18.2" rx="2.0" ry="1.8" transform="rotate(-35 48.9 18.2)"/><ellipse cx="56.7" cy="33.7" rx="1.9" ry="1.8" transform="rotate(-15 56.7 33.7)"/><ellipse cx="16.8" cy="42.2" rx="2.6" ry="2.3" transform="rotate(5 16.8 42.2)"/><ellipse cx="49.4" cy="31.8" rx="3.4" ry="3.1" transform="rotate(1 49.4 31.8)"/><ellipse cx="19.9" cy="15.0" rx="1.6" ry="1.4" transform="rotate(34 19.9 15.0)"/><ellipse cx="65.2" cy="20.6" rx="2.6" ry="1.8" transform="rotate(-3 65.2 20.6)"/><ellipse cx="89.8" cy="43.6" rx="1.8" ry="1.8" transform="rotate(-4 89.8 43.6)"/><ellipse cx="39.3" cy="17.9" rx="3.3" ry="2.3" transform="rotate(39 39.3 17.9)"/><ellipse cx="70.8" cy="15.5" rx="3.4" ry="3.1" transform="rotate(16 70.8 15.5)"/><ellipse cx="95.6" cy="23.6" rx="1.3" ry="1.1" transform="rotate(18 95.6 23.6)"/><ellipse cx="25.9" cy="38.1" rx="2.7" ry="1.8" transform="rotate(33 25.9 38.1)"/><ellipse cx="91.7" cy="16.6" rx="1.1" ry="1.1" transform="rotate(-19 91.7 16.6)"/><ellipse cx="63.4" cy="44.1" rx="3.2" ry="3.1" transform="rotate(22 63.4 44.1)"/><ellipse cx="95.7" cy="33.9" rx="1.4" ry="1.1" transform="rotate(-29 95.7 33.9)"/><ellipse cx="48.8" cy="42.8" rx="4.5" ry="3.1" transform="rotate(-19 48.8 42.8)"/><ellipse cx="40.6" cy="34.0" rx="2.5" ry="1.8" transform="rotate(27 40.6 34.0)"/><ellipse cx="40.8" cy="25.5" rx="2.4" ry="2.3" transform="rotate(-5 40.8 25.5)"/><ellipse cx="71.5" cy="27.9" rx="3.2" ry="2.3" transform="rotate(9 71.5 27.9)"/><ellipse cx="39.7" cy="40.5" rx="2.3" ry="1.8" transform="rotate(-40 39.7 40.5)"/><ellipse cx="78.5" cy="44.5" rx="1.5" ry="1.1" transform="rotate(38 78.5 44.5)"/><ellipse cx="81.5" cy="38.8" rx="1.2" ry="1.1" transform="rotate(34 81.5 38.8)"/><ellipse cx="89.5" cy="37.9" rx="2.0" ry="1.4" transform="rotate(-32 89.5 37.9)"/></g><g fill="#CFE0F5"><circle cx="10.5" cy="60" r="9"/><circle cx="22.5" cy="67" r="10"/><circle cx="35.5" cy="64" r="7.5"/><circle cx="4.5" cy="70" r="6"/><circle cx="14.5" cy="74" r="7"/><circle cx="28.5" cy="76" r="6"/><circle cx="96.5" cy="10" r="7"/><circle cx="104.5" cy="17" r="6"/><circle cx="87.5" cy="6" r="5"/></g><g fill="#fff"><circle cx="10" cy="58" r="9"/><circle cx="22" cy="65" r="10"/><circle cx="35" cy="62" r="7.5"/><circle cx="4" cy="68" r="6"/><circle cx="14" cy="72" r="7"/><circle cx="28" cy="74" r="6"/><circle cx="96" cy="8" r="7"/><circle cx="104" cy="15" r="6"/><circle cx="87" cy="4" r="5"/></g><g fill="none" stroke="#CFE0F5" stroke-width="1.4" stroke-linecap="round"><path d="M17 62Q18 58 22 58"/><path d="M6 56Q7 53 10 52"/><path d="M92 7Q93 4 96 4"/></g></svg>
   <div class="crumbs" aria-hidden="true"></div>
   <svg class="cheese" viewBox="0 0 46 42" aria-hidden="true"><g stroke-width="6" stroke-linejoin="round"><path d="M5 19 38 5V33Z" transform="translate(0 4)" fill="#D99F06" stroke="#D99F06"/><path d="M5 19 38 5V33Z" fill="#FFD12E" stroke="#FFD12E"/></g><path d="M38 5V33" stroke="#FFE98F" stroke-width="6" stroke-linecap="round"/><g fill="#D99F06"><circle cx="28" cy="15" r="3.6"/><circle cx="27" cy="25" r="2.7"/><circle cx="17" cy="19.5" r="2.5"/></g><g class="bite" fill="#000"><circle cx="3" cy="20" r="11"/><circle cx="14" cy="13" r="6.5"/><circle cx="14" cy="27" r="7.5"/></g></svg>
   <svg class="mus" viewBox="0 0 120 100" aria-hidden="true"><g class="bob"><path d="M20 76C-4 80 2 52-16 58" fill="none" stroke="#F2A7B5" stroke-width="5" stroke-linecap="round"/><g fill="#F2A7B5"><ellipse class="foot" cx="42" cy="93" rx="10" ry="5"/><ellipse class="foot" cx="82" cy="93" rx="10" ry="5"/></g><g fill="#CCD1DE"><circle cx="46" cy="25" r="19"/><circle cx="91" cy="25" r="19"/></g><g fill="#F2A7B5"><circle cx="46" cy="25" r="11"/><circle cx="91" cy="25" r="11"/></g><rect x="14" y="28" width="94" height="64" rx="31" fill="#CCD1DE"/><rect x="16" y="28" width="90" height="56" rx="28" fill="#fff"/><g class="cheeks" fill="#F9CDD5"><circle cx="48" cy="64" r="7"/><circle cx="94" cy="64" r="7"/></g><g class="up" fill="#1A1A21"><circle cx="57" cy="52" r="4.8"/><circle cx="85" cy="52" r="4.8"/></g><g class="yum" fill="none" stroke="#1A1A21" stroke-width="4" stroke-linecap="round"><path d="M50.5 54Q57 46 63.5 54"/><path d="M78.5 54Q85 46 91.5 54"/></g><g class="gape"><ellipse cx="71" cy="70" rx="9" ry="10" fill="#1A1A21"/><path d="M66 61.5H76V67.5H71.6V61.5H70.4V67.5H66Z" fill="#fff"/></g><path class="grin" d="M64 65Q67.5 70 71 65Q74.5 70 78 65" fill="none" stroke="#1A1A21" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="71" cy="59.5" rx="5" ry="3.8" fill="#EE8398"/></g></svg>
@@ -179,8 +179,8 @@ add('◂','ArrowLeft',1012,482,80,38,'half');add('▴','ArrowUp',1100,440,80,38,
 let labels=null;navigator.keyboard?.getLayoutMap?.().then(m=>{labels=m;for(const[c,d]of byCode){const l=m.get(c);if(l&&/^(Key|Digit|Back(quote|slash)|Bracket|Semi|Quote|Comma|Period|Slash|Minus|Equal)/.test(c))d.textContent=l==='ß'?l:l.toUpperCase()}layout()}).catch(()=>{});
 
 let k=1,ux=786,W=0,H=0;
-const small=()=>W<=H;
-function layout(){W=innerWidth;H=document.body.clientHeight;const s=small(),pad=parseFloat(getComputedStyle(root).getPropertyValue('--pad'))||Math.min(30,Math.max(18,W*.018));
+const small=()=>W<=H;let v=1;
+function layout(){W=innerWidth;H=document.body.clientHeight;v=Math.max(1,Math.min(3,W/640,H/336));root.style.setProperty('--v',v);const s=small(),pad=parseFloat(getComputedStyle(root).getPropertyValue('--pad'))||Math.min(30,Math.max(18,W*.018));
   const p=s?Math.min(W*.42,H*.235):Math.min(H*.215,W*.165),m=p*.935;root.style.setProperty('--p',p+'px');root.style.setProperty('--m',m+'px');
   k=s?Math.min(W/470,H/760):Math.min(W/1440,H/900);root.style.setProperty('--k',k);ux=s?720:786;kb.style.left=ux-700+'px';hero.style.left=ux+'px';$('.zs').style.left=ux-786+'px';fx.style.left=ux+'px';
   mouse.textContent=touch.matches?'Unlock':'Unlock with the mouse';if(state==='open')say();
@@ -199,26 +199,36 @@ let state='open',anims=[],held={},idle=0,dozing=false;
 function look(x,y){const r=homeEl.getBoundingClientRect(),dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,d=Math.hypot(dx,dy)||1,a=Math.min(1,d/260);$('.face',wm).style.transform=`translate(${dx/d*a*6}px,${dy/d*a*(dy<0?7:5)}px)`}
 function doze(on){if(dozing===on)return;dozing=on;document.body.classList.toggle('doze',on);wm.classList.toggle('awake',!on);if(on)$('.face',wm).style.transform='translateY(3px)';else if(!still.matches)wm.animate([{scale:'1'},{scale:'.96 1.07'},{scale:'1'}],{duration:280,easing:HOUSE})}
 const stay=()=>{clearTimeout(idle);if(state==='open'){doze(false);idle=setTimeout(()=>state==='open'&&doze(true),6500)}};
-addEventListener('pointermove',e=>{if(state==='open'){stay();look(e.clientX,e.clientY)}});
+addEventListener('pointermove',e=>{if(state==='open'){if(e.pointerType==='mouse')seen=e;stay();look(e.clientX,e.clientY)}});
 (async()=>{for(;;){await wait(2600+Math.random()*3200);if(state==='open'&&!dozing&&!still.matches){wm.classList.remove('awake');await wait(110);if(!dozing)wm.classList.add('awake')}}})();
 const dip=(d,ms=120)=>{if(!d)return;d.classList.add('hit');setTimeout(()=>d.classList.remove('hit'),ms)};
 board.addEventListener('pointerdown',e=>dip(e.target.closest('.g')));
 
 /* Dust on the dark screen. Wiping pushes it away. */
-const cv=$('canvas'),cx2=cv.getContext('2d');let dust=[],running=false,last=null;
+const cv=$('canvas'),cx2=cv.getContext('2d');let dust=[],suds=[],running=false,last=null;
 function fitDust(){const r=Math.min(2,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;cx2.setTransform(r,0,0,r,0,0);if(dust.length)draw()}
-function sprinkle(){const n=Math.round(Math.min(190,Math.max(70,W*H/7200)));dust=[...Array(n)].map(()=>({x:Math.random()*W,y:Math.random()*H,r:.7+Math.random()**3*2.6,a:.3+Math.random()*.5,hair:Math.random()<.13,t:Math.random()*6.3,l:9+Math.random()*16,b:(Math.random()-.5)*14,vx:0,vy:0,on:1,gone:false}));draw()}
-function draw(){cx2.clearRect(0,0,W,H);for(const s of dust){if(s.on<=0)continue;cx2.globalAlpha=s.a*s.on;if(s.hair){const c=Math.cos(s.t)*s.l/2,n=Math.sin(s.t)*s.l/2;cx2.strokeStyle='#DCD6C8';cx2.lineWidth=1.1;cx2.beginPath();cx2.moveTo(s.x-c,s.y-n);cx2.quadraticCurveTo(s.x-n/s.l*s.b,s.y+c/s.l*s.b,s.x+c,s.y+n);cx2.stroke()}else{cx2.fillStyle='#E9E3D5';cx2.beginPath();cx2.arc(s.x,s.y,s.r,0,7);cx2.fill()}}cx2.globalAlpha=1}
-function tick(){let busy=false;for(const s of dust)if(s.gone&&s.on>0){s.x+=s.vx;s.y+=s.vy;s.vx*=.93;s.vy=s.vy*.93+.12;s.t+=.06;s.on-=.03;busy=true}draw();if(busy)requestAnimationFrame(tick);else running=false}
+function sprinkle(){const n=small()?100:150,z=1.3*v;suds=[];dust=[...Array(n)].map(()=>({x:Math.random()*W,y:Math.random()*H,r:(.7+Math.random()**3*2.6)*z,a:.38+Math.random()*.6,hair:Math.random()<.13,t:Math.random()*6.3,l:(9+Math.random()*16)*z,b:(Math.random()-.5)*14*z,vx:0,vy:0,on:1,gone:false}));draw()}
+function draw(){cx2.clearRect(0,0,W,H);for(const s of dust){if(s.on<=0)continue;cx2.globalAlpha=s.a*s.on;if(s.hair){const c=Math.cos(s.t)*s.l/2,n=Math.sin(s.t)*s.l/2;cx2.strokeStyle='#DCD6C8';cx2.lineWidth=1.2*v**.7;cx2.beginPath();cx2.moveTo(s.x-c,s.y-n);cx2.quadraticCurveTo(s.x-n/s.l*s.b,s.y+c/s.l*s.b,s.x+c,s.y+n);cx2.stroke()}else{cx2.fillStyle='#E9E3D5';cx2.beginPath();cx2.arc(s.x,s.y,s.r,0,7);cx2.fill()}}
+  for(const b of suds){const q=b.age/b.life,r=b.r*Math.min(1,q*6)*(q>.93?1+(q-.93)*5:1);cx2.globalAlpha=q>.93?(1-q)/.07:1;cx2.beginPath();cx2.arc(b.x,b.y,r,0,7);cx2.fillStyle='rgba(205,226,255,.2)';cx2.fill();cx2.lineWidth=Math.max(1.2,b.r*.13);cx2.strokeStyle='rgba(255,255,255,.88)';cx2.stroke();cx2.beginPath();cx2.arc(b.x,b.y,r*.62,3.5,4.6);cx2.stroke()}cx2.globalAlpha=1}
+function froth(x,y,n,spread){if(still.matches)return;for(let i=0;i<n&&suds.length<90;i++){const a=Math.random()*6.3,d=Math.random()*spread;suds.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d*.6,r:(2.5+Math.random()**2*8)*v,vx:Math.cos(a)*.5*v,vy:-(.15+Math.random()*.55)*v,age:0,life:32+Math.random()*50})}if(!running){running=true;requestAnimationFrame(tick)}}
+function tick(){let busy=false;for(const s of dust)if(s.gone&&s.on>0){s.x+=s.vx;s.y+=s.vy;s.vx*=.93;s.vy=s.vy*.93+.12;s.t+=.06;s.on-=.03;busy=true}for(const b of suds){b.x+=b.vx;b.y+=b.vy;b.vx*=.96;b.age++}suds=suds.filter(b=>b.age<b.life);busy=busy||suds.length>0;draw();if(busy)requestAnimationFrame(tick);else running=false}
 function wipe(x,y){const from=last||{x,y};last={x,y};const dx=x-from.x,dy=y-from.y,len=dx*dx+dy*dy,before=dust.some(s=>!s.gone);
-  for(const s of dust){if(s.gone)continue;const t=len?Math.max(0,Math.min(1,((s.x-from.x)*dx+(s.y-from.y)*dy)/len)):0;if(Math.hypot(s.x-from.x-dx*t,s.y-from.y-dy*t)<46){s.gone=true;s.vx=Math.max(-14,Math.min(14,dx*.22))+Math.random()*2-1;s.vy=Math.max(-14,Math.min(14,dy*.22))+Math.random()*2-1}}
+  for(const s of dust){if(s.gone)continue;const t=len?Math.max(0,Math.min(1,((s.x-from.x)*dx+(s.y-from.y)*dy)/len)):0;if(Math.hypot(s.x-from.x-dx*t,s.y-from.y-dy*t)<48*v){s.gone=true;s.vx=(Math.max(-14,Math.min(14,dx*.22))+Math.random()*2-1)*v**.5;s.vy=(Math.max(-14,Math.min(14,dy*.22))+Math.random()*2-1)*v**.5}}
   if(!running&&dust.some(s=>s.gone&&s.on>0)){running=true;requestAnimationFrame(tick)}
   if(before&&!dust.some(s=>!s.gone))spotless()}
-let shine=0;function spotless(){$('#say').textContent='Spotless';clearTimeout(shine);shine=setTimeout(()=>$('#say').textContent='Your keys are asleep',2200)}
+const SAY='Your keys are asleep. Happy cleaning!';let shine=0;function spotless(){$('#say').textContent='Spotless!';clearTimeout(shine);shine=setTimeout(()=>$('#say').textContent=SAY,4000)}
 const sponge=$('.sponge'),cheese=$('.cheese'),mus=$('.mus'),crumbs=$('.crumbs');let tilt=0;
-over.addEventListener('pointermove',e=>{const can=state==='locked'&&!e.target.closest('.mouse,.mod,.hero');over.classList.toggle('wiping',can);const bait=state==='locked'&&e.pointerType==='mouse'&&!!e.target.closest('.mouse');over.classList.toggle('bait',bait);if(bait){cheese.style.left=e.clientX+'px';cheese.style.top=e.clientY+'px'}if(!can){last=null;return}tilt+=(Math.max(-22,Math.min(22,e.movementX*1.6))-tilt)*.25;sponge.style.transform=`translate(${e.clientX}px,${e.clientY}px) rotate(${tilt}deg)`;wipe(e.clientX,e.clientY)});
+let trail=0,seen=null;
+// The cursor is a sponge while he sleeps, and cheese on the unlock button.
+function scrub(x,y,on,dx=0){const locked=state==='locked',bait=locked&&!!on?.closest('.mouse'),can=locked&&!bait,was=over.classList.contains('bait');
+  over.classList.toggle('wiping',can);over.classList.toggle('tuck',can&&!!on?.closest('.mod,.hero'));over.classList.toggle('bait',bait);
+  for(const e of [sponge,cheese]){e.style.left=x+'px';e.style.top=y+'px'}
+  if(bait!==was&&locked)froth(x,y,14,34*v);if(!can){last=null;return}
+  tilt+=(Math.max(-20,Math.min(20,dx*1.6/v))-tilt)*.25;sponge.style.rotate=tilt+'deg';
+  if(last){trail+=Math.hypot(x-last.x,y-last.y);if(trail>30*v){froth(x,y+10*v,Math.min(3,trail/(30*v)|0),40*v);trail=0}}wipe(x,y)}
+over.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')seen=e;if(state==='locked')scrub(e.clientX,e.clientY,e.target,e.movementX)});
 over.addEventListener('pointerdown',e=>{last=null;if(state!=='locked')return;if(e.pointerType!=='mouse')return;const q=keys.find(q=>{const r=q.d.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom});if(q&&!q.d.dataset.m)dip(q.d)});
-for(const t of ['pointerup','pointercancel','pointerleave'])over.addEventListener(t,e=>{if(t==='pointerleave'||e.pointerType!=='mouse'){last=null;over.classList.remove('wiping','bait')}});
+for(const t of ['pointerup','pointercancel','pointerleave'])over.addEventListener(t,e=>{if(t==='pointerleave'||e.pointerType!=='mouse'){last=null;over.classList.remove('wiping','bait','tuck')}});
 
 /* Sleep and wake. */
 const A=(el,frames,o)=>{const a=el.animate(frames,{fill:'both',...o});anims.push(a);return a};
@@ -231,7 +241,7 @@ function hold(h){const n=q=>['control','option','command'].filter(m=>q[m]).lengt
   over.classList.toggle('wake',now===3&&state==='locked');for(const i of [1,2,3])over.classList.toggle('s'+i,state==='locked'&&now===i);if(state==='locked'&&was!==now)stir();say()}
 const stir=()=>still.matches||hm.animate([0,-7,6,-3,0].map(r=>({rotate:r+'deg'})),{duration:440,easing:'ease-in-out'});
 
-async function lock(e){if(state!=='open')return;clearTimeout(idle);doze(false);state='locking';const el=e?.currentTarget||lockKey,b=el.getBoundingClientRect(),c=`${b.left+b.width/2}px ${b.top+b.height/2}px`,R=Math.hypot(W,H)*1.05;over.hidden=false;hold({});$('#say').textContent='Your keys are asleep';anims=[];sprinkle();
+async function lock(e){if(state!=='open')return;clearTimeout(idle);doze(false);state='locking';const el=e?.currentTarget||lockKey,b=el.getBoundingClientRect(),c=`${b.left+b.width/2}px ${b.top+b.height/2}px`,R=Math.hypot(W,H)*1.05;over.hidden=false;hold({});$('#say').textContent=SAY;anims=[];sprinkle();
   if(still.matches){pod.style.opacity=0;A(over,[{opacity:0},{opacity:1}],{duration:200});A($('.face',hm),[{transform:'translateY(6px)'},{transform:'translateY(6px)'}],{duration:1});await done();if(state==='locking'){hm.classList.remove('awake');state='locked'}return}
   pod.style.opacity='';hm.classList.add('awake');const fwd={fill:'forwards'};
   A(over,[{clipPath:`circle(0px at ${c})`},{clipPath:`circle(${R}px at ${c})`}],{duration:640,easing:IRIS});
@@ -246,9 +256,9 @@ async function lock(e){if(state!=='open')return;clearTimeout(idle);doze(false);s
   keys.forEach(q=>A(q.d,[{opacity:0,transform:'translateY(10px) scale(.92)'},{opacity:1,transform:'none'}],{duration:420,delay:1820+Math.hypot(q.x-700,q.y-216)*.55,easing:HOUSE}));
   A(head,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:420,delay:1900,easing:HOUSE});A(mouse,[{opacity:0},{opacity:1}],{duration:300,delay:2340});A(cv,[{opacity:0},{opacity:1}],{duration:900,delay:2000});
   zs.forEach((z,i)=>A(z,[{opacity:0,transform:'translate(-8px,10px) scale(.6)'},{opacity:1,transform:'none'}],{duration:420,delay:2180+i*140,easing:SPRING}));
-  await done();if(state!=='locking')return;hm.classList.remove('awake');eyes();zs.forEach(z=>z.getAnimations().forEach(a=>a.cancel()));state='locked';hero.classList.add('rest');hold(held)}
+  await done();if(state!=='locking')return;over.getAnimations().forEach(a=>a.cancel());hm.classList.remove('awake');eyes();zs.forEach(z=>z.getAnimations().forEach(a=>a.cancel()));state='locked';hero.classList.add('rest');hold(held);if(seen&&!touch.matches)scrub(seen.clientX,seen.clientY,document.elementFromPoint(seen.clientX,seen.clientY))}
 
-async function unlock(){if(state==='open'||state==='leaving')return;const focus=over.contains(document.activeElement);anims.forEach(a=>a.finish());state='leaving';anims=[];clearTimeout(shine);hero.classList.remove('rest');eyes();over.classList.remove('wake','wiping');over.classList.add('leaving');hm.classList.add('awake');$('.face',wm).style.transform='';
+async function unlock(){if(state==='open'||state==='leaving')return;const focus=over.contains(document.activeElement);anims.forEach(a=>a.finish());state='leaving';anims=[];clearTimeout(shine);hero.classList.remove('rest');eyes();over.classList.remove('wake','wiping','tuck');over.classList.add('leaving');hm.classList.add('awake');$('.face',wm).style.transform='';
   if(still.matches)A(over,[{opacity:1},{opacity:0}],{duration:200});else{
   // He pops up, yawns and stretches, opens one eye, then the other, blinks and hops. Then he goes home.
   const t=(el,f,to)=>A(el,(f[0][0]?[[0,f[0][1]],...f]:f).map(([s,v],i,a)=>({offset:s/a.at(-1)[0],easing:'ease-in-out',...to(v)})),{duration:f.at(-1)[0]*1000});
@@ -270,13 +280,13 @@ async function unlock(){if(state==='open'||state==='leaving')return;const focus=
   A(hero,[at(ux,435),at(...toScene(mx,my))],{duration:600,delay:WAKE+60,easing:IRIS});A(hm,[{width:'80px',height:'80px',borderRadius:'19.2px'},{width:mw+'px',height:mw+'px',borderRadius:mw*.24+'px'}],{duration:600,delay:WAKE+60,easing:IRIS});A($('.lid',hm),[{borderRadius:'16.8px'},{borderRadius:mw*.21+'px'}],{duration:600,delay:WAKE+60,easing:IRIS});
   A($('.face',hm),[{transform:'translateY(6px)'},{transform:'translateY(0)'}],{duration:240,delay:WAKE+120,easing:HOUSE});A($('.u',hm),[{opacity:1},{opacity:0}],{duration:120,delay:WAKE+60});
   A(over,[{clipPath:`circle(${R}px at ${c})`},{clipPath:`circle(0px at ${c})`}],{duration:700,delay:WAKE+240,easing:IRIS})}
-  await done();over.hidden=true;[over,...$$('*',over)].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));anims=[];dust=[];fx.innerHTML=crumbs.innerHTML='';over.classList.remove('leaving','snack','bait');state='open';hold({});stay();
+  await done();over.hidden=true;[over,...$$('*',over)].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));anims=[];dust=[];suds=[];fx.innerHTML=crumbs.innerHTML='';over.classList.remove('leaving','snack','bait');state='open';hold({});stay();
   if(!still.matches){wm.animate([{scale:'1'},{scale:'1.06'},{scale:'1'}],{duration:320,easing:HOUSE});$$('.g').forEach(d=>d.animate([{translate:'0'},{translate:'0 -9px'},{translate:'0'}],{duration:320,delay:d.dist*70,easing:'ease-out'}))}if(focus)lockKey.focus({focusVisible:false})}
 /* A mouse runs in and eats the cheese, which is you. The second crunch wakes him. */
 async function snack(e){if(state!=='locked'||still.matches)return unlock();
-  const b=mouse.getBoundingClientRect(),mine=e.detail>0,x=mine?e.clientX:b.left+b.width/2-20,y=mine?e.clientY:b.top+b.height/2-6,h=Math.max(74,Math.min(124,H*.15)),u=h/100,BITE=830,GULP=1080,END=2500;
-  state='snack';hold({});over.classList.remove('wiping','bait');over.classList.add('snack');cheese.style.left=x+'px';cheese.style.top=y+'px';
-  const cx=x+22,cy=y+2,top=Math.min(cy-67*u,H-h-4),stop=cx-20-112*u,lunge=cx-71*u-14,on=cx-71*u;
+  const b=mouse.getBoundingClientRect(),mine=e.detail>0,x=mine?e.clientX:b.left+b.width/2-26*v,y=mine?e.clientY:b.top+b.height/2,h=74*v,u=h/100,c0=64*v,BITE=830,GULP=1080,END=2500;
+  state='snack';clearTimeout(shine);hold({});over.classList.remove('wiping','bait','tuck');over.classList.add('snack');cheese.style.left=x+'px';cheese.style.top=y+'px';
+  const cx=x+c0*.48,cy=y+c0*.05,top=Math.min(cy-67*u,H-h-4),stop=x-4*v-108*u,lunge=x+c0*.2-71*u,on=cx-71*u;
   mus.style.cssText=`left:0;top:${top}px;width:${120*u}px;height:${h}px`;
   // Keyframes in milliseconds.
   const N=(el,f,to)=>el.animate(f.map(([t,v,easing='ease-in-out'])=>({offset:t/END,easing,...to(v)})),{duration:END,fill:'both'}),op=v=>({opacity:v}),step='step-end';
@@ -292,9 +302,9 @@ async function snack(e){if(state!=='locked'||still.matches)return unlock();
   N($('.yum',mus),[[0,0,step],[GULP,1,step],[1960,0,step],[END,0]],op);N($('.up',mus),[[0,1,step],[GULP,0,step],[1960,1,step],[END,1]],op);
   // The cheese sees it coming.
   for(let t=300,i=0;t<800;t+=70)shiver.push([t,i++%2?6:-6]);
-  N(cheese,[[0,0],...shiver,[BITE,-8],[900,7],[960,0],[END,0]],r=>({rotate:r+'deg'}));N($('.bite',cheese),[[0,0,step],[BITE,1,step],[END,1]],op);N(cheese,[[0,1,step],[GULP-10,0,step],[END,0]],op);
-  const puff=(t,n)=>{for(let i=0;i<n;i++){const a=-Math.PI*(.08+.84*(i+Math.random()*.6)/n),d=34+Math.random()*34,z=5+Math.random()*5,c=document.createElement('i'),X=Math.cos(a)*d,Y=Math.sin(a)*d;c.style.cssText=`left:${cx-6}px;top:${cy}px;width:${z}px;height:${z}px`;crumbs.append(c);c.animate([{transform:'none',opacity:1,easing:HOUSE},{transform:`translate(${X}px,${Y}px) rotate(120deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${X*1.2}px,${Y+60}px) rotate(260deg)`,opacity:0}],{duration:620,delay:t})}};
-  const word=(w,t,dx,size,r,ms=620)=>{const c=document.createElement('span');c.textContent=w;c.style.cssText=`left:${cx+dx*u}px;top:${top-size*.95}px;font-size:${size}px`;crumbs.append(c);c.animate([{transform:`translateY(14px) rotate(${r}deg) scale(.4)`,opacity:0,easing:SPRING},{transform:`rotate(${r}deg)`,opacity:1,offset:.3},{transform:`translateY(-6px) rotate(${r}deg)`,opacity:1,offset:.75},{transform:`translateY(-14px) rotate(${r}deg)`,opacity:0}],{duration:ms,delay:t})};
+  N(cheese,[[0,8],...shiver,[BITE,-8],[900,7],[960,0],[END,0]],r=>({rotate:r+'deg'}));N($('.bite',cheese),[[0,0,step],[BITE,1,step],[END,1]],op);N(cheese,[[0,1,step],[GULP-10,0,step],[END,0]],op);
+  const puff=(t,n)=>{for(let i=0;i<n;i++){const a=-Math.PI*(.08+.84*(i+Math.random()*.6)/n),d=(34+Math.random()*34)*v,z=(5+Math.random()*5)*v,c=document.createElement('i'),X=Math.cos(a)*d,Y=Math.sin(a)*d;c.style.cssText=`left:${cx-6}px;top:${cy}px;width:${z}px;height:${z}px`;crumbs.append(c);c.animate([{transform:'none',opacity:1,easing:HOUSE},{transform:`translate(${X}px,${Y}px) rotate(120deg)`,opacity:1,offset:.45,easing:'ease-in'},{transform:`translate(${X*1.2}px,${Y+60*v}px) rotate(260deg)`,opacity:0}],{duration:620,delay:t})}};
+  const word=(w,t,dx,size,r,ms=620)=>{const c=document.createElement('span');c.textContent=w;c.style.cssText=`left:${cx+dx*u}px;top:${top-size*.95}px;font-size:${size}px`;crumbs.append(c);c.animate([{transform:`translateY(${14*v}px) rotate(${r}deg) scale(.4)`,opacity:0,easing:SPRING},{transform:`rotate(${r}deg)`,opacity:1,offset:.3},{transform:`translateY(-6px) rotate(${r}deg)`,opacity:1,offset:.75},{transform:`translateY(-14px) rotate(${r}deg)`,opacity:0}],{duration:ms,delay:t})};
   const f=Math.max(.8,u);puff(BITE,7);puff(GULP,11);word('nom',BITE,-128,24*f,-10);word('nom',GULP,18,30*f,9);word('burp',1680,44,17*f,6,560);
   await wait(GULP);if(state==='snack')unlock()}
 const tapU=()=>{if(state!=='locked')return;if(!touch.matches&&!(held.control&&held.option&&held.command)){stir();return}hero.classList.add('down');setTimeout(()=>{hero.classList.remove('down');unlock()},120)};
